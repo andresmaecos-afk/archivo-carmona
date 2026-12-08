@@ -42,7 +42,7 @@ h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;padding:22px 0 1
 .ring{display:flex;gap:14px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}
 .ring::-webkit-scrollbar{display:none}
 .st{flex:0 0 auto;width:78px;text-align:center;cursor:pointer}
-.st .c{width:70px;height:70px;margin:0 auto;border-radius:50%;padding:2.5px;background:conic-gradient(var(--cy),var(--pk),var(--cy))}
+.st .c{width:70px;height:70px;margin:0 auto;border-radius:50%;padding:2.5px;background:conic-gradient(var(--cy),var(--pk),var(--cy));position:relative}
 .st .c img,.st .c .fb{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#222;display:flex;align-items:center;justify-content:center;font-size:22px}
 .st small{display:block;font-size:10px;color:var(--mut);margin-top:5px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -70,7 +70,6 @@ h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;padding:22px 0 1
 .sbar{display:flex;gap:3px;position:absolute;top:6px;left:8px;right:8px;z-index:3}
 .sbar i{flex:1;height:2.5px;background:#3a3a45;border-radius:2px;overflow:hidden}
 .sbar i b{display:block;height:100%;width:0;background:#fff}
-.sbar i.done b{width:100%}
 .dlbar{position:fixed;left:0;right:0;bottom:0;background:#101018;border-top:1px solid var(--line);padding:12px 14px;display:none;z-index:40;gap:10px;align-items:center}
 .dlbar.show{display:flex}
 .dlbar .pr{flex:1;height:6px;background:#26262f;border-radius:3px;overflow:hidden}
@@ -80,7 +79,7 @@ h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;padding:22px 0 1
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><span class="dot"></span><b>ARCHIVO PERMANENTE</b><span class="ver">v6</span></div>
+  <div class="top"><span class="dot"></span><b>ARCHIVO PERMANENTE</b><span class="ver">v7</span></div>
   <div id="log"></div>
 
   <div class="hd">
@@ -157,26 +156,19 @@ function log(m, cls){
   l.classList.add("show");
   l.innerHTML += '<div class="' + (cls||"") + '">' + String(m).replace(/</g,"&lt;") + "</div>";
   l.scrollTop = l.scrollHeight;
-  if(++LOGN > 160) l.innerHTML = "";
+  if(++LOGN > 200) l.innerHTML = "";
 }
 window.onerror = function(m, s, l){ log("ERROR línea " + l + ": " + m, "e"); };
 
 var USER = "dlg_carmona5";
-var KEY  = "carmona_v6";
-
-/* lectores de página: el último con cabecera de HTML crudo */
-var PAGEPROX = [
-  { p:"https://api.allorigins.win/raw?url=", enc:true },
-  { p:"https://api.codetabs.com/v1/proxy?quest=", enc:true },
-  { p:"https://corsproxy.io/?", enc:true },
-  { p:"https://r.jina.ai/", enc:false }
-];
+var KEY  = "carmona_v7";
+var API  = "https://tikwm.com/api/";
 var IMGPROX = [
-  "https://wsrv.nl/?output=jpg&w=1440&q=88&url=",
-  "https://images.weserv.nl/?output=jpg&w=1440&q=88&url="
+  "https://wsrv.nl/?output=jpg&w=1600&q=88&url=",
+  "https://images.weserv.nl/?output=jpg&w=1600&q=88&url="
 ];
 
-var DB = { avatarKey:"", stories:[], posts:[], stats:{}, last:0 };
+var DB = { avatarKey:"", avatarUrl:"", stories:[], posts:[], stats:{}, last:0 };
 var busy = false;
 var urls = {};
 
@@ -223,23 +215,34 @@ function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ log("almacén lleno", "e"); }
 }
 
-/* pide una página: el último lector va con HTML crudo forzado */
-function pedirPagina(url){
+function conTimeout(p, ms){
+  return new Promise(function(res, rej){
+    var t = setTimeout(function(){ rej(new Error("timeout")); }, ms);
+    p.then(function(v){ clearTimeout(t); res(v); },
+           function(e){ clearTimeout(t); rej(e); });
+  });
+}
+
+/* pide JSON: directo primero (la API permite CORS), luego respaldos */
+function pedirJSON(url){
+  var chain = [
+    url,
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
+    "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(url),
+    "https://corsproxy.io/?" + encodeURIComponent(url)
+  ];
   var i = 0;
   function step(){
-    if(i >= PAGEPROX.length) return Promise.reject(new Error("ningún lector respondió"));
-    var L = PAGEPROX[i++];
-    var full = L.enc ? L.p + encodeURIComponent(url) : L.p + url;
-    var opts = { cache:"no-store" };
-    if(!L.enc) opts.headers = { "x-respond-with": "html", "x-no-cache": "true" };
-    log("· lector " + i + "/" + PAGEPROX.length);
-    return fetch(full, opts)
-      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
-      .then(function(t){
-        if(!t || t.length < 1200) throw new Error("respuesta corta");
-        return t;
+    if(i >= chain.length) return Promise.reject(new Error("ninguna vía respondió"));
+    var u = chain[i++];
+    return conTimeout(fetch(u, { cache:"no-store" }), 25000)
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(j){
+        if(j && j.code !== 0) throw new Error(j.msg || "API error");
+        if(!j || !j.data) throw new Error("sin datos");
+        return j.data;
       })
-      .catch(function(e){ log("  falló: " + e.message, "e"); return step(); });
+      .catch(function(e){ log("  vía " + i + " falló: " + e.message, "e"); return step(); });
   }
   return step();
 }
@@ -255,15 +258,14 @@ function esBinario(buf, tipo){
 function bajar(url, tipo){
   var lista = tipo === "img"
     ? IMGPROX.map(function(p){ return p + encodeURIComponent(url); }).concat([url])
-    : ["https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
-       "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(url),
-       "https://corsproxy.io/?" + encodeURIComponent(url),
-       url];
+    : [url,
+       "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
+       "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(url)];
   var i = 0;
   function step(){
     if(i >= lista.length) return Promise.reject(new Error("archivo inaccesible"));
     var u = lista[i++];
-    return fetch(u, { cache:"no-store" })
+    return conTimeout(fetch(u, { cache:"no-store" }), 40000)
       .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
       .then(function(b){
         if(b.byteLength < 900) throw new Error("muy pequeño");
@@ -275,126 +277,86 @@ function bajar(url, tipo){
   return step();
 }
 
-function walk(n, fn, d){
-  d = d || 0;
-  if(!n || typeof n !== "object" || d > 24) return;
-  if(Array.isArray(n)){ for(var i=0;i<n.length;i++) walk(n[i], fn, d+1); return; }
-  fn(n);
-  for(var k in n){ if(Object.prototype.hasOwnProperty.call(n,k)) walk(n[k], fn, d+1); }
-}
-function sacarJSON(txt){
-  var m = txt.match(/id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/);
-  if(m){ try{ return JSON.parse(m[1]); }catch(e){ log("JSON roto", "e"); } }
-  var s = txt.match(/<script[^>]*id="SIGI_STATE"[^>]*>([\s\S]*?)<\/script>/);
-  if(s){ try{ return JSON.parse(s[1]); }catch(e){} }
-  return null;
-}
-function u1(o){
-  if(!o) return "";
-  if(typeof o === "string") return o;
-  if(o.urlList && o.urlList.length) return o.urlList[0];
-  if(o.UrlList && o.UrlList.length) return o.UrlList[0];
-  return "";
-}
-function limpiar(u){ return (u || "").replace(/\\u002F/g, "/").replace(/\\\//g, "/").replace(/&amp;/g, "&"); }
+function prox(u){ return "https://wsrv.nl/?output=jpg&w=1080&q=85&url=" + encodeURIComponent(u); }
 
-/* ---------- extracción por JSON ---------- */
-function procesar(data){
-  var user = null, items = [];
-  walk(data, function(n){
-    if(!user && (n.avatarLarger || n.avatarMedium) && (n.uniqueId || n.secUid)) user = n;
-    var esPost = (n.imagePost && n.imagePost.images && n.imagePost.images.length) ||
-                 (n.video && (n.id || n.desc !== undefined) && n.stats);
-    if(esPost && n.id) items.push(n);
+/* ---------- parseo ---------- */
+function clave(u){ return String(u).split("?")[0]; }
+
+function agregarPost(id, media, datos){
+  if(!media.length) return 0;
+  if(DB.posts.some(function(p){ return p.id === id; })) return 0;
+  DB.posts.push({
+    id: id,
+    texto: datos.texto || "",
+    vistas: datos.vistas || 0,
+    likes: datos.likes || 0,
+    fecha: datos.fecha || "",
+    media: media,
+    tipo: media[0].tipo
   });
+  return 1;
+}
 
-  if(user){
-    var a = u1(user.avatarLarger) || u1(user.avatarMedium);
-    if(a) DB.avatarUrl = a;
-    if(user.nickname) $("#nm").textContent = user.nickname;
-    if(user.signature) $("#bio").textContent = user.signature;
-    var st = user.stats || {};
-    if(st.followerCount) DB.stats.followers = st.followerCount;
-    if(st.followingCount) DB.stats.following = st.followingCount;
-    if(st.heartCount) DB.stats.likes = st.heartCount;
-  }
+function procesarPerfil(d){
+  var u = d.user || {};
+  if(u.nickname) $("#nm").textContent = u.nickname;
+  if(u.signature) $("#bio").textContent = u.signature;
+  var av = u.avatarLarger || u.avatarMedium || u.avatarThumb;
+  if(av) DB.avatarUrl = av;
+  var s = d.stats || {};
+  if(s.followingCount != null) DB.stats.following = s.followingCount;
+  if(s.followerCount != null) DB.stats.followers = s.followerCount;
+  if(s.heartCount != null) DB.stats.likes = s.heartCount;
+}
 
+function procesarPosts(d){
+  var vids = d.videos || [];
   var n = 0;
-  items.forEach(function(it){
-    var id = String(it.id);
-    if(DB.posts.some(function(p){ return p.id === id; })) return;
+  vids.forEach(function(v){
     var media = [];
-    ((it.imagePost && it.imagePost.images) || []).forEach(function(im){
-      var u = u1(im && im.imageURL); if(u) media.push({ url:u, tipo:"img" });
-    });
-    if(!media.length){
-      var v = it.video || {};
-      var vu = u1(v.playAddr) || u1(v.downloadAddr) ||
-               (v.bitrateInfo && v.bitrateInfo[0] && u1(v.bitrateInfo[0].PlayAddr)) || "";
-      if(vu) media.push({ url:vu, tipo:"video" });
+    if(v.images && v.images.length){
+      v.images.forEach(function(im){ if(im) media.push({ url: im, tipo:"img" }); });
+    } else if(v.play){
+      media.push({ url: v.play, tipo:"video", poster: v.origin_cover || v.cover || "" });
     }
-    if(!media.length) return;
-    DB.posts.push({
-      id: id, texto: it.desc || "",
-      vistas: (it.stats && it.stats.playCount) || 0,
-      likes: (it.stats && it.stats.diggCount) || 0,
-      fecha: it.createTime ? new Date(it.createTime*1000).toISOString().slice(0,10) : "",
-      media: media, tipo: media[0].tipo
+    if(v.author && v.author.avatar && !DB.avatarUrl) DB.avatarUrl = v.author.avatar;
+    n += agregarPost(String(v.video_id), media, {
+      texto: v.title || "",
+      vistas: v.play_count || 0,
+      likes: v.digg_count || 0,
+      fecha: v.create_time ? new Date(v.create_time*1000).toISOString().slice(0,10) : ""
     });
-    n++;
   });
-  log("elementos: " + items.length + ", nuevos: " + n, "g");
+  log("publicaciones: " + vids.length + " vistas, " + n + " nuevas", n ? "g" : "");
   return n;
 }
 
-/* ---------- extracción por texto: agrupa por publicación ---------- */
-function procesarTexto(txt){
-  var limpio = txt.replace(/\\u002F/g, "/");
-  var re = /(?:photo|video)\/(\d{15,25})/g, m, ids = [], visto = {};
-  while((m = re.exec(limpio))){ if(!visto[m[1]]){ visto[m[1]] = 1; ids.push(m[1]); } }
-
-  var todas = (limpio.match(/https:\/\/[^\s)"'\]]+\.(?:jpe?g|webp|heic)[^\s)"'\]]*/g) || [])
-              .map(limpiar).filter(function(u){ return u.indexOf("avatar") < 0; });
-  var vids = (limpio.match(/https:\/\/[^\s)"'\]]+\.mp4[^\s)"'\]]*/g) || []).map(limpiar);
-  var unicas = [];
-  todas.forEach(function(u){ if(unicas.indexOf(u) < 0) unicas.push(u); });
-
-  log("texto: " + ids.length + " ids, " + unicas.length + " imágenes, " + vids.length + " videos");
-
+function procesarHistorias(d){
+  var vids = d.videos || [];
   var n = 0;
-  if(ids.length){
-    ids.forEach(function(id, i){
-      if(DB.posts.some(function(p){ return p.id === id; })) return;
-      var media = [];
-      var imgs = i === 0 ? unicas : [];
-      if(i > 0 && unicas[i]) imgs = [unicas[i]];
-      if(i === 0 && vids.length) imgs = vids.map(function(v){ return { u:v, t:"video" }; });
-      var listo = imgs.map(function(x){ return typeof x === "string" ? { url:x, tipo:"img" } : { url:x.u, tipo:x.t }; });
-      if(!listo.length && unicas[i]) listo = [{ url:unicas[i], tipo:"img" }];
-      if(!listo.length) return;
-      DB.posts.push({ id:id, texto:"", vistas:0, likes:0, fecha:"", media:listo, tipo:listo[0].tipo });
-      n++;
+  vids.forEach(function(v){
+    var id = "s" + v.video_id;
+    if(DB.stories.some(function(x){ return x.id === id; })) return;
+    if(!v.play) return;
+    DB.stories.push({
+      id: id,
+      fecha: v.create_time ? new Date(v.create_time*1000).toISOString().slice(0,10) : "",
+      vistas: v.play_count || 0,
+      likes: v.digg_count || 0,
+      media: [{ url: v.play, tipo:"video", poster: v.origin_cover || v.cover || "" }]
     });
-  } else {
-    unicas.forEach(function(u){
-      var id = "t" + u.slice(-18);
-      if(DB.posts.some(function(p){ return p.id === id; })) return;
-      DB.posts.push({ id:id, texto:"", vistas:0, likes:0, fecha:"", media:[{ url:u, tipo:"img" }], tipo:"img" });
-      n++;
-    });
-  }
-  if(!DB.avatarUrl){
-    var av = limpio.match(/!\[[^\]]*\]\((https:\/\/[^)]*tiktokcdn[^)]*)\)/);
-    if(av) DB.avatarUrl = av[1];
-  }
-  log("texto: nuevos " + n, n ? "g" : "e");
+    n++;
+  });
+  log("historias: " + vids.length + " vistas, " + n + " nuevas", n ? "g" : "");
   return n;
 }
 
 function pendientes(){
   var out = [];
-  DB.posts.forEach(function(p){
-    (p.media||[]).forEach(function(m, i){ if(!m.ok && m.url) out.push({ m:m, k:"p_" + p.id + "_" + i }); });
+  DB.posts.concat(DB.stories).forEach(function(p){
+    (p.media||[]).forEach(function(m, i){
+      if(!m.ok && m.url) out.push({ m:m, k:"p_" + p.id + "_" + i });
+    });
   });
   return out;
 }
@@ -418,7 +380,7 @@ function guardar(){
       });
     }).catch(function(){ fail++; }).then(function(){
       if(i % 2 === 0) pintar();
-      return new Promise(function(r){ setTimeout(r, 130); }).then(next);
+      return new Promise(function(r){ setTimeout(r, 140); }).then(next);
     });
   }
   return next();
@@ -440,16 +402,20 @@ function fuente(m){
   if(m.key && urls[m.key]) return urls[m.key];
   return m.url || "";
 }
+
 function pintar(){
   try{
     var av = $("#av");
     if(DB.avatarKey && urls[DB.avatarKey]){
       av.innerHTML = '<img alt="">'; av.firstChild.src = urls[DB.avatarKey];
+    } else if(DB.avatarUrl){
+      av.innerHTML = '<img alt="">';
+      av.firstChild.src = prox(DB.avatarUrl);
     }
     var s = DB.stats || {};
-    $("#s1").textContent = s.following || "—";
-    $("#s2").textContent = s.followers || "—";
-    $("#s3").textContent = s.likes || "—";
+    $("#s1").textContent = s.following != null ? s.following : "—";
+    $("#s2").textContent = s.followers != null ? s.followers : "—";
+    $("#s3").textContent = s.likes != null ? s.likes : "—";
     $("#c1").textContent = DB.stories.length + " historias";
     $("#c2").textContent = DB.posts.length + " publicaciones";
     var g = 0;
@@ -465,8 +431,13 @@ function pintar(){
       d.className = "st";
       var c = document.createElement("div"); c.className = "c";
       var m = (st.media||[])[0] || {};
-      if(fuente(m)){ var im = new Image(); im.src = fuente(m); c.appendChild(im); }
-      else c.innerHTML = '<div class="fb">▶</div>';
+      var f = fuente(m);
+      if(f){
+        var im = new Image();
+        im.onerror = function(){ if(m.poster) this.src = prox(m.poster); };
+        im.src = m.key ? f : (m.poster ? prox(m.poster) : f);
+        c.appendChild(im);
+      } else c.innerHTML = '<div class="fb">▶</div>';
       d.appendChild(c);
       var sm = document.createElement("small"); sm.textContent = st.fecha || "historia"; d.appendChild(sm);
       d.onclick = function(){ verHistoria(i); };
@@ -481,14 +452,18 @@ function pintar(){
       d.className = "card"; d.dataset.id = p.id;
       var m0 = (p.media||[])[0] || {};
       var f = fuente(m0);
-      if(f && m0.tipo === "video"){
+      if(m0.tipo === "video"){
         var v = document.createElement("video");
-        v.src = f; v.muted = true; v.playsInline = true; v.preload = "metadata";
+        v.muted = true; v.playsInline = true; v.preload = "metadata";
+        v.src = m0.key ? f : (m0.poster ? prox(m0.poster) : f);
         d.appendChild(v);
       } else if(f){
-        var im2 = document.createElement("img"); im2.src = f; im2.loading = "lazy"; d.appendChild(im2);
+        var im2 = document.createElement("img"); im2.loading = "lazy";
+        im2.onerror = function(){ if(m0.url && !this.dataset.r){ this.dataset.r = 1; this.src = prox(m0.url); } };
+        im2.src = m0.key ? f : prox(m0.url || f);
+        d.appendChild(im2);
       } else {
-        d.innerHTML = '<div class="ph">' + (m0.tipo === "video" ? "🎬 video" : "🖼 foto") + '<br>pendiente</div>';
+        d.innerHTML = '<div class="ph">🖼 pendiente</div>';
       }
       d.innerHTML += '<div class="sel"></div><div class="chk">✓</div>';
       if((p.media||[]).length > 1) d.innerHTML += '<div class="badge">' + p.media.length + '</div>';
@@ -508,7 +483,12 @@ function pintaMedia(){
   var b = $("#ovBody"); b.innerHTML = "";
   var el = document.createElement(m.tipo === "video" ? "video" : "img");
   el.src = fuente(m);
-  if(m.tipo === "video"){ el.controls = true; el.autoplay = true; el.playsInline = true; }
+  if(m.tipo === "video"){
+    el.controls = true; el.autoplay = true; el.playsInline = true;
+    if(m.poster) el.poster = prox(m.poster);
+  } else {
+    el.onerror = function(){ if(m.url && !this.dataset.r){ this.dataset.r = 1; this.src = prox(m.url); } };
+  }
   b.appendChild(el);
   if(cur.list.length > 1){
     if(cur.i > 0){ var l = document.createElement("button"); l.className = "nav l"; l.textContent = "‹"; l.onclick = function(){ cur.i--; pintaMedia(); }; b.appendChild(l); }
@@ -539,7 +519,14 @@ function verHistoria(i){
   var m = (st.media||[])[0] || {};
   var el = document.createElement(m.tipo === "video" ? "video" : "img");
   el.src = fuente(m);
-  if(m.tipo === "video"){ el.autoplay = true; el.playsInline = true; el.controls = true; }
+  if(m.tipo === "video"){
+    el.autoplay = true; el.playsInline = true; el.controls = true;
+    if(m.poster) el.poster = prox(m.poster);
+    el.onloadedmetadata = function(){
+      clearTimeout(tHist);
+      tHist = setTimeout(function(){ cerrar(); if(DB.stories[i+1]) verHistoria(i+1); }, Math.max(4000, (el.duration||9)*1000));
+    };
+  }
   b.appendChild(el);
   var dl = document.createElement("button");
   dl.className = "btn"; dl.textContent = "Descargar";
@@ -547,7 +534,7 @@ function verHistoria(i){
   dl.onclick = function(){ bajarArchivo(m, "historia_" + i); };
   b.appendChild(dl);
   clearTimeout(tHist);
-  tHist = setTimeout(function(){ cerrar(); if(DB.stories[i+1]) verHistoria(i+1); }, 9000);
+  tHist = setTimeout(function(){ cerrar(); if(DB.stories[i+1]) verHistoria(i+1); }, 10000);
 }
 
 function bajarArchivo(m, nombre){
@@ -576,63 +563,72 @@ function bajarSeleccion(){
   })();
 }
 
-/* ---------- agregar por enlace: video, foto o historia ---------- */
+/* ---------- agregar por enlace ---------- */
 function agregarEnlace(){
   var v = ($("#link").value || "").trim();
-  var m = v.match(/tiktok\.com\/@[^/]+\/(?:video|photo)\/(\d+)/);
-  if(!m){ log("enlace no válido", "e"); return; }
-  var id = m[1];
+  var mm = v.match(/tiktok\.com\/@[^/]+\/(video|photo)\/(\d+)/);
+  var hist = v.match(/tiktok\.com\/@[^/]+\/story\/(\d+)/) || (/\/story\//.test(v) ? [null, "0"] : null);
+  if(!mm && !hist){ log("enlace no válido", "e"); return; }
+
+  if(hist){
+    var sid = hist[1] || "0";
+    log("buscando historia " + sid + "…");
+    pedirJSON(API + "user/story?unique_id=" + USER).then(function(d){
+      var arr = d.videos || [];
+      var vv = arr.filter(function(x){ return String(x.video_id) === sid; })[0] || arr[0];
+      if(!vv){ log("historia no encontrada", "e"); return; }
+      procesarHistorias({ videos: [vv] });
+      save(); pintar(); $("#link").value = "";
+      return guardar();
+    }).catch(function(e){ log("no se pudo: " + e.message, "e"); });
+    return;
+  }
+
+  var id = mm[2];
   if(DB.posts.some(function(p){ return p.id === id; })){ log("ya está archivada", "e"); return; }
   log("consultando " + id + "…");
-
-  var api = "https://www.tiktok.com/oembed?url=" + encodeURIComponent(v);
-  var portada = "";
-  fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(api), {cache:"no-store"})
-    .then(function(r){ return r.json(); })
-    .then(function(j){ portada = j.thumbnail_url || ""; })
-    .catch(function(){})
-    .then(function(){
-      log("leyendo publicación…");
-      return pedirPagina(v);
-    })
-    .then(function(txt){
-      var limpio = txt.replace(/\\u002F/g, "/");
-      var imgs = (limpio.match(/https:\/\/[^\s)"'\]]+\.(?:jpe?g|webp)[^\s)"'\]]*/g) || [])
-                 .map(limpiar)
-                 .filter(function(u){ return u.indexOf("avatar") < 0 && u.indexOf("tiktokcdn") > -1; });
-      var unicas = [];
-      imgs.forEach(function(u){ if(unicas.indexOf(u) < 0) unicas.push(u); });
-      var media = unicas.map(function(u){ return { url:u, tipo:"img" }; });
-      if(!media.length && portada) media = [{ url:portada, tipo:"img" }];
-      if(!media.length){ log("sin imágenes en esa página", "e"); return; }
-      var esHist = /\/story\//.test(v);
-      var obj = { id:id, texto:"", vistas:0, likes:0, fecha:"", media:media, tipo:"img", enlace:v };
-      if(esHist) DB.stories.push(obj); else DB.posts.push(obj);
-      save(); pintar();
-      log("agregada con " + media.length + " imagen(es)", "g");
+  pedirJSON(API + "?url=" + encodeURIComponent("https://www.tiktok.com/@" + USER + "/" + mm[1] + "/" + id))
+    .then(function(d){
+      var media = [];
+      if(d.images && d.images.length) d.images.forEach(function(u){ media.push({ url:u, tipo:"img" }); });
+      else if(d.play) media.push({ url: d.play, tipo:"video", poster: d.origin_cover || d.cover || "" });
+      if(!media.length){ log("sin archivos", "e"); return; }
+      agregarPost(id, media, {
+        texto: d.title || "", vistas: d.play_count || 0, likes: d.digg_count || 0,
+        fecha: d.create_time ? new Date(d.create_time*1000).toISOString().slice(0,10) : ""
+      });
+      DB.posts[DB.posts.length-1].enlace = v;
+      save(); pintar(); $("#log").innerHTML = "";
+      log("agregada con " + media.length + " archivo(s)", "g");
       $("#link").value = "";
       return guardar();
     })
     .catch(function(e){ log("no se pudo: " + e.message, "e"); });
 }
 
+/* ---------- sincronización ---------- */
 function sync(){
   if(busy) return Promise.resolve();
   busy = true;
   log("— sincronizando —");
-  return pedirPagina("https://www.tiktok.com/@" + USER + "/")
-    .then(function(txt){
-      var data = sacarJSON(txt);
-      if(data){ procesar(data); }
-      else { log("sin JSON; modo texto", "e"); procesarTexto(txt); }
-      save(); pintar();
-      return avatar().then(function(){ pintar(); }).then(guardar);
-    })
-    .catch(function(e){ log("sync: " + e.message, "e"); })
+  return pedirJSON(API + "user/info?unique_id=" + USER)
+    .then(function(d){ procesarPerfil(d); save(); pintar(); })
+    .catch(function(e){ log("perfil: " + e.message, "e"); })
+    .then(function(){ return pedirJSON(API + "user/posts?unique_id=" + USER + "&count=35&cursor=0"); })
+    .then(function(d){ procesarPosts(d); save(); pintar(); })
+    .catch(function(e){ log("publicaciones: " + e.message, "e"); })
+    .then(function(){ return pedirJSON(API + "user/story?unique_id=" + USER); })
+    .then(function(d){ procesarHistorias(d); save(); pintar(); })
+    .catch(function(e){ log("historias: " + e.message, "e"); })
+    .then(function(){ return avatar().then(function(){ pintar(); }); })
+    .then(function(){ return guardar(); })
     .then(function(){ busy = false; log("— fin —"); });
 }
 
 load();
+if(DB.posts.some(function(p){ return p.id.charAt(0) === "t"; })){
+  DB.posts = DB.posts.filter(function(p){ return p.id.charAt(0) !== "t"; });
+}
 pintar();
 (async function(){
   var ks = [];
@@ -652,19 +648,24 @@ $("#sync").onclick = function(){ var b = this; b.textContent = "Actualizando…"
 $("#retry").onclick = function(){ guardar().then(pintar); };
 $("#addBtn").onclick = agregarEnlace;
 $("#diag").onclick = function(){
-  log("== diagnóstico v6 ==");
-  log("posts: " + DB.posts.length + " · " + $("#c3").textContent);
+  log("== diagnóstico v7 ==");
+  log("posts: " + DB.posts.length + " · guardados: " + $("#c3").textContent);
   log("pendientes: " + pendientes().length);
-  PAGEPROX.forEach(function(L, i){
-    var u = L.enc ? L.p + encodeURIComponent("https://www.tiktok.com/@" + USER + "/") : L.p + "https://www.tiktok.com/@" + USER + "/";
-    var o = L.enc ? {cache:"no-store"} : {cache:"no-store", headers:{"x-respond-with":"html"}};
-    fetch(u, o).then(function(r){
+  var pruebas = [
+    ["perfil", API + "user/info?unique_id=" + USER],
+    ["posts", API + "user/posts?unique_id=" + USER + "&count=5&cursor=0"],
+    ["historias", API + "user/story?unique_id=" + USER]
+  ];
+  pruebas.forEach(function(pr){
+    fetch(pr[1], {cache:"no-store"}).then(function(r){
       return r.text().then(function(t){
-        var js = /__UNIVERSAL_DATA|SIGI_STATE/.test(t);
-        log("lector " + (i+1) + ": " + r.status + ", " + t.length + " chars" + (js ? " ✓JSON" : " sin json"), js ? "g" : "e");
+        log("API " + pr[0] + ": HTTP " + r.status + ", " + t.length + " chars", r.ok ? "g" : "e");
       });
-    }).catch(function(e){ log("lector " + (i+1) + ": " + e.message, "e"); });
+    }).catch(function(e){ log("API " + pr[0] + ": " + e.message, "e"); });
   });
+  fetch("https://wsrv.nl/?output=jpg&w=200&url=" + encodeURIComponent("https://p16-common-sign.tiktokcdn-eu.com/tos-alisg-i-photomode-sg/8d82a1a67c4142ea89bcc6076d28c1a1~tplv-photomode-image-v1:q70.webp?dr=1334&refresh_token=v3_3243938d&x-expires=1798034400&x-signature=WOXigTRM1%2FTxIrCxAj7d45HPY6s%3D&biz_tag=tt_photomode&idc=useast2b&ps=b40d0ec8&s=PUBLISH&sc=image&shcp=1d1a97fc&shp=d05b14bd&t=5897f7ec&tip=1"), {cache:"no-store"})
+    .then(function(r){ log("proxy imágenes: HTTP " + r.status, r.ok ? "g" : "e"); })
+    .catch(function(e){ log("proxy imágenes: " + e.message, "e"); });
 };
 $("#dlmode").onclick = function(){
   document.body.classList.toggle("dlmode");
