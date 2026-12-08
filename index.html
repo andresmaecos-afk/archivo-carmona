@@ -3,74 +3,461 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07070b">
-<title>Archivo · @dlg_carmona5</title>
-<link rel="stylesheet" href="styles.css">
+<title>@dlg_carmona5 — archivo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0b0f;--card:#16161d;--line:#2a2a35;--tx:#f1f1f4;--mut:#8b8b98;--pk:#fe2c55;--cy:#25f4ee}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:40px}
+.wrap{max-width:780px;margin:0 auto;padding:0 14px}
+#err{display:none;background:#4a0d16;border:1px solid var(--pk);color:#ffd7de;padding:10px 12px;border-radius:10px;font:12px/1.5 monospace;margin:10px 0;white-space:pre-wrap;word-break:break-word}
+.top{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.top b{font-size:14px;letter-spacing:.3px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pk);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+.hd{display:flex;gap:14px;align-items:center;padding:18px 0}
+.av{width:92px;height:92px;border-radius:50%;flex:0 0 auto;padding:3px;background:conic-gradient(var(--cy),var(--pk),var(--cy));position:relative}
+.av img,.av .fb{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#222;display:block}
+.av .fb{display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--mut)}
+.hd h1{font-size:21px;line-height:1.2}
+.hd .u{color:var(--mut);font-size:14px;margin-top:2px}
+.hd .b{font-size:13px;margin-top:6px}
+.stats{display:flex;gap:22px;padding:6px 0 16px;border-bottom:1px solid var(--line)}
+.stats div{text-align:center}
+.stats b{display:block;font-size:16px}
+.stats span{font-size:11px;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0}
+.btn{background:var(--card);border:1px solid var(--line);color:var(--tx);padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#45455a}
+.btn.on{background:var(--pk);border-color:var(--pk)}
+.btn.gh{background:transparent}
+.chips{display:flex;gap:7px;flex-wrap:wrap;padding-bottom:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--mut)}
+.chip.live{border-color:var(--pk);color:#ffb3c1}
+h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;padding:22px 0 10px;color:var(--tx)}
+.ring{display:flex;gap:14px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}
+.ring::-webkit-scrollbar{display:none}
+.st{flex:0 0 auto;width:78px;text-align:center;cursor:pointer}
+.st .c{width:70px;height:70px;margin:0 auto;border-radius:50%;padding:2.5px;background:conic-gradient(var(--cy),var(--pk),var(--cy))}
+.st .c img,.st .c .fb{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#222;display:flex;align-items:center;justify-content:center;font-size:22px}
+.st small{display:block;font-size:10px;color:var(--mut);margin-top:5px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.card{position:relative;aspect-ratio:9/14;background:var(--card);border-radius:8px;overflow:hidden;cursor:pointer}
+.card img,.card video{width:100%;height:100%;object-fit:cover;display:block;background:#1c1c25}
+.card .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);text-align:center;padding:8px}
+.card .badge{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.72);border-radius:6px;padding:2px 7px;font-size:10px;font-weight:700;backdrop-filter:blur(4px)}
+.card .sel{position:absolute;inset:0;border:2.5px solid transparent;border-radius:8px;pointer-events:none}
+.card.picked .sel{border-color:var(--pk);background:rgba(254,44,85,.18)}
+.card .chk{position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.6);border:1.5px solid #fff;display:none;align-items:center;justify-content:center;font-size:12px}
+.dlmode .chk{display:flex}
+.card.picked .chk{background:var(--pk);border-color:var(--pk)}
+.empty{color:var(--mut);font-size:13px;padding:16px 0;text-align:center}
+.foot{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--mut);line-height:1.7}
+.foot b{color:var(--tx)}
+/* viewer */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;flex-direction:column;z-index:50}
+.ov.open{display:flex}
+.ov .bar{display:flex;gap:10px;padding:10px 14px;align-items:center;border-bottom:1px solid #222}
+.ov .bar .sp{flex:1;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov .body{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden;position:relative}
+.ov .body img,.ov .body video{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+.ov .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.6);border:1px solid #333;color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
+.ov .nav.l{left:8px}.ov .nav.r{right:8px}
+.ov .meta{padding:10px 14px;font-size:12px;color:var(--mut);border-top:1px solid #222;max-height:26vh;overflow:auto}
+/* story */
+.sbar{display:flex;gap:3px;padding:8px 10px}
+.sbar i{flex:1;height:2.5px;background:#3a3a45;border-radius:2px;overflow:hidden}
+.sbar i b{display:block;height:100%;width:0;background:#fff}
+.sbar i.done b{width:100%}
+.sbar i.act b{animation:fill var(--d) linear forwards}
+@keyframes fill{to{width:100%}}
+/* download */
+.dlbar{position:fixed;left:0;right:0;bottom:0;background:#101018;border-top:1px solid var(--line);padding:12px 14px;display:none;z-index:40;gap:10px;align-items:center}
+.dlbar.show{display:flex}
+.dlbar .pr{flex:1;height:6px;background:#26262f;border-radius:3px;overflow:hidden}
+.dlbar .pr b{display:block;height:100%;width:0;background:var(--pk);transition:width .3s}
+.dlbar small{font-size:11px;color:var(--mut);min-width:64px;text-align:right}
+</style>
 </head>
 <body>
 <div class="wrap">
-  <div class="ts" id="toast"><div id="toastTxt"></div></div>
-  <div class="err" id="err" style="display:none"></div>
+  <div class="top"><span class="dot"></span><b>ARCHIVO PERMANENTE — @dlg_carmona5</b></div>
+  <div id="err"></div>
 
-  <div class="topbar">
-    <div class="brand"><span class="dot"></span><div><b>Archivo dlg_carmona5</b><br><span id="ls">iniciando…</span></div></div>
-    <div class="sp"></div>
-    <button class="btn p" id="bsy"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Actualizar</button>
+  <div class="hd">
+    <div class="av" id="av"><div class="fb">E</div></div>
+    <div>
+      <h1>Estrella</h1>
+      <div class="u">@dlg_carmona5</div>
+      <div class="b">⭐ ig:hi_sarahi00</div>
+    </div>
+  </div>
+  <div class="stats">
+    <div><b id="s1">—</b><span>siguiendo</span></div>
+    <div><b id="s2">—</b><span>seguidores</span></div>
+    <div><b id="s3">—</b><span>likes</span></div>
   </div>
 
-  <div id="viewer" class="hd3"></div>
+  <div class="acts">
+    <a class="btn" href="https://www.tiktok.com/@dlg_carmona5" target="_blank" rel="noopener">Ver en TikTok</a>
+    <button class="btn" id="dlmode">Modo descarga</button>
+    <button class="btn gh" id="sync">Actualizar</button>
+  </div>
+  <div class="chips">
+    <span class="chip live">● archivo permanente</span>
+    <span class="chip" id="c1">0 historias</span>
+    <span class="chip" id="c2">0 publicaciones</span>
+    <span class="chip" id="c3">0 guardados</span>
+  </div>
 
-  <div id="main">
-    <div class="hero">
-      <div class="rw"><img class="av" id="av" alt="Estrella" referrerpolicy="no-referrer" src="https://images.weserv.nl/?url=p16-common-sign.tiktokcdn-us.com%2Ftos-alisg-avt-0068%2Ff9874beed9edc305c0c7c9e04f358e49~tplv-tiktokx-cropcenter%3A1080%3A1080.jpeg%3Fdr%3D9640%26x-expires%3D1796882400%26x-signature%3DgnKIx3H6ej3D5mf2J%252FLlVNIME6U%253D%26t%3D4d5b0474%26ps%3D13740610%26shp%3Da5d48078%26shcp%3D81f88b70%26idc%3Duseast8&output=jpg&w=300&q=90"></div>
-      <div style="min-width:0">
-        <div class="hn" id="hn">Estrella</div>
-        <div class="hd2">@dlg_carmona5</div>
-        <div class="bio" id="bio">⭐ig:hi_sarahi00</div>
-        <div class="stt">
-          <div><b id="sf">—</b><span>siguiendo</span></div>
-          <div><b id="sg2c">—</b><span>seguidores</span></div>
-          <div><b id="slk">—</b><span>likes</span></div>
-        </div>
-      </div>
-    </div>
+  <h2>Historias</h2>
+  <div class="ring" id="stories"><div class="empty" id="stEmpty">iniciando…</div></div>
 
-    <div class="acts">
-      <a class="btn" href="https://www.tiktok.com/@dlg_carmona5" target="_blank" rel="noopener">Ver en TikTok</a>
-      <button class="btn g" id="bdl">Modo descarga</button>
-      <button class="btn g" id="bex">Respaldo</button>
-      <button class="btn g" id="brs">Borrar</button>
-    </div>
+  <h2>Publicaciones</h2>
+  <div class="grid" id="grid"></div>
 
-    <div class="rib">
-      <span class="ch lv"><span class="dot"></span>archivo permanente</span>
-      <span class="ch"><b id="cst">0</b> historias</span>
-      <span class="ch"><b id="cpo">0</b> publicaciones</span>
-    </div>
-
-    <div id="dlb" class="dlb hd3">
-      <span><b id="dlc">0</b> elegidas · toca las tarjetas</span>
-      <button class="btn p" id="bds">Descargar</button>
-      <button class="btn g" id="bda">Todo</button>
-      <button class="btn g" id="bdx">Salir</button>
-      <div class="br" style="flex-basis:100%"><i id="dlp"></i></div>
-    </div>
-
-    <div class="sh"><h3>Historias</h3><span class="n" id="stn"></span></div>
-    <div class="rail" id="rail"></div>
-
-    <div class="sh"><h3>Publicaciones</h3><span class="n" id="pon"></span><div class="sp"></div>
-      <div class="seg"><button class="on" data-s="new">recientes</button><button data-s="top">populares</button></div>
-    </div>
-    <input class="srch" id="sr" placeholder="Buscar en el texto…">
-    <div class="grid" id="grid"></div>
-
-    <div class="pn">
-      <div class="row"><div class="l"><b>Actualización automática</b><span>Cada 10 min agrega lo nuevo</span></div><button class="sw on" id="swa"></button></div>
-      <div class="sta" id="sta">Listo.</div>
-    </div>
-
-    <div class="ft">Archivo no oficial de <a href="https://www.tiktok.com/@dlg_carmona5" target="_blank" rel="noopener">@dlg_carmona5</a><br>Si algo se ve gris, pulsa Actualizar.</div>
+  <div class="foot">
+    <b>Actualización automática</b><br>
+    Cada 10 minutos busca lo nuevo y lo suma. Nada se borra nunca.<br><br>
+    <b>Guardado local</b><br>
+    Las imágenes y videos se bajan y se congelan dentro de este navegador. Ya no dependen de enlaces que expiran.<br><br>
+    <button class="btn gh" id="exp">Exportar respaldo</button>
+    <button class="btn gh" id="imp">Importar respaldo</button>
+    <input type="file" id="impf" accept=".json" hidden>
   </div>
 </div>
-<script src="app.js">
+
+<div class="ov" id="ov">
+  <div class="bar">
+    <div class="sp" id="ovTitle"></div>
+    <button class="btn" id="ovDl">Descargar</button>
+    <button class="btn gh" id="ovX">Cerrar</button>
+  </div>
+  <div class="body" id="ovBody"></div>
+  <div class="meta" id="ovMeta"></div>
+</div>
+
+<div class="dlbar" id="dlbar">
+  <div class="pr"><b id="dlPr"></b></div>
+  <small id="dlTx">0 / 0</small>
+  <button class="btn" id="dlGo">Descargar</button>
+  <button class="btn gh" id="dlX">✕</button>
+</div>
+
+<script>
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+function err(m){ var e=$("#err"); e.style.display="block"; e.textContent += m + "\n"; }
+window.onerror = function(m,src,l){ err("ERROR: " + m + " (línea " + l + ")"); };
+
+var USER = "dlg_carmona5";
+var KEY  = "carmona_v3";
+var PROXIES = [
+  "https://wsrv.nl/?url=",
+  "https://images.weserv.nl/?url=",
+  "https://api.allorigins.win/raw?url=",
+  "https://corsproxy.io/?"
+];
+
+var DB = { avatar:"", stories:[], posts:[], stats:{}, last:0 };
+var busy = false;
+
+function load(){
+  try{
+    var r = localStorage.getItem(KEY);
+    if(r) DB = Object.assign(DB, JSON.parse(r));
+  }catch(e){ err("No se pudo leer el almacén: " + e.message); }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch(e){ err("Almacén lleno o bloqueado: " + e.message); }
+}
+
+/* ---------- descarga binaria con proxies en cascada ---------- */
+function isImg(b){
+  var u = new Uint8Array(b.slice(0,12));
+  return (u[0]===255&&u[1]===216) || (u[0]===137&&u[1]===80) || (u[0]===71&&u[1]===73) ||
+         (u[8]===87&&u[9]===69&&u[10]===66&&u[11]===80) || (u[4]===102&&u[5]===116&&u[6]===121&&u[7]===112);
+}
+function toB64(buf, type){
+  var s = "", c = new Uint8Array(buf), i;
+  for(i=0;i<c.length;i+=8192){ s += String.fromCharCode.apply(null, c.subarray(i,i+8192)); }
+  return "data:" + type + ";base64," + btoa(s);
+}
+function fetchAs(url, wantImg, tries){
+  tries = tries || 0;
+  if(tries >= PROXIES.length) return Promise.reject(new Error("todos los proxies fallaron"));
+  var p = PROXIES[tries] + encodeURIComponent(url);
+  return fetch(p, {cache:"no-store"}).then(function(r){
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return r.arrayBuffer();
+  }).then(function(b){
+    if(b.byteLength < 500) throw new Error("respuesta vacía");
+    if(wantImg && !isImg(b)) throw new Error("no es imagen");
+    var ct = wantImg ? "image/jpeg" : "video/mp4";
+    return toB64(b, ct);
+  }).catch(function(){ return fetchAs(url, wantImg, tries+1); });
+}
+
+/* ---------- pintado ---------- */
+function src(it){
+  return it.b64 || it.url || "";
+}
+function paint(){
+  var av = $("#av");
+  if(DB.avatar){
+    av.innerHTML = '<img alt="">';
+    av.firstChild.src = src({b64:DB.avatar});
+  } else {
+    av.innerHTML = '<div class="fb">E</div>';
+  }
+  var s = DB.stats || {};
+  $("#s1").textContent = s.following || "—";
+  $("#s2").textContent = s.followers || "—";
+  $("#s3").textContent = s.likes || "—";
+  $("#c1").textContent = DB.stories.length + " historias";
+  $("#c2").textContent = DB.posts.length + " publicaciones";
+  var g = 0;
+  DB.stories.concat(DB.posts).forEach(function(p){ (p.media||[]).forEach(function(m){ if(m.b64) g++; }); });
+  $("#c3").textContent = g + " guardados";
+
+  var sr = $("#stories");
+  sr.innerHTML = "";
+  if(!DB.stories.length){
+    sr.innerHTML = '<div class="empty">Sin historias archivadas todavía.</div>';
+  } else {
+    DB.stories.forEach(function(st, i){
+      var d = document.createElement("div");
+      d.className = "st";
+      d.innerHTML = '<div class="c"><div class="fb">▶</div></div><small>' + (st.fecha||"") + '</small>';
+      var c = d.firstChild;
+      if(st.cover){
+        var im = new Image(); im.src = src({b64:st.cover}); c.innerHTML = ""; c.appendChild(im);
+      }
+      d.onclick = function(){ openStory(i); };
+      sr.appendChild(d);
+    });
+  }
+
+  var gr = $("#grid");
+  gr.innerHTML = "";
+  if(!DB.posts.length){
+    gr.innerHTML = '<div class="empty" style="grid-column:1/-1">Sin publicaciones archivadas todavía. Toca Actualizar.</div>';
+  }
+  DB.posts.slice().reverse().forEach(function(p){
+    var d = document.createElement("div");
+    d.className = "card";
+    d.dataset.id = p.id;
+    var m0 = (p.media||[])[0] || {};
+    var inner = "";
+    if(m0.b64 && (m0.tipo==="video")) inner = '<video src="' + m0.b64 + '" muted playsinline preload="metadata"></video>';
+    else if(m0.b64) inner = '<img src="' + m0.b64 + '" alt="" loading="lazy">';
+    else inner = '<div class="ph">' + (m0.tipo==="video" ? "🎬 video" : "🖼 foto") + '<br>sin guardar</div>';
+    d.innerHTML = inner +
+      '<div class="sel"></div><div class="chk">✓</div>' +
+      ((p.media||[]).length > 1 ? '<div class="badge">' + p.media.length + '</div>' : (m0.tipo==="video" ? '<div class="badge">▶</div>' : ""));
+    d.onclick = function(){
+      if(document.body.classList.contains("dlmode")){ d.classList.toggle("picked"); return; }
+      openPost(p.id);
+    };
+    gr.appendChild(d);
+  });
+}
+
+/* ---------- visor ---------- */
+var cur = { list:[], i:0, title:"" };
+function showMedia(){
+  var m = cur.list[cur.i];
+  if(!m) return;
+  var b = $("#ovBody");
+  b.innerHTML = "";
+  var el = document.createElement(m.tipo === "video" ? "video" : "img");
+  el.src = src(m);
+  if(m.tipo === "video"){ el.controls = true; el.autoplay = true; el.playsInline = true; el.muted = false; }
+  b.appendChild(el);
+  if(cur.list.length > 1){
+    if(cur.i > 0){ var l=document.createElement("button"); l.className="nav l"; l.textContent="‹"; l.onclick=function(){cur.i--;showMedia();}; b.appendChild(l); }
+    if(cur.i < cur.list.length-1){ var r=document.createElement("button"); r.className="nav r"; r.textContent="›"; r.onclick=function(){cur.i++;showMedia();}; b.appendChild(r); }
+  }
+  $("#ovTitle").textContent = cur.title + (cur.list.length>1 ? " · " + (cur.i+1) + "/" + cur.list.length : "");
+}
+function openPost(id){
+  var p = DB.posts.filter(function(x){ return x.id === id; })[0];
+  if(!p) return;
+  cur = { list:p.media||[], i:0, title:p.texto || "Publicación" };
+  $("#ovMeta").textContent = (p.texto||"") + "  ·  " + (p.vistas||0) + " vistas  ·  " + (p.likes||0) + " likes  ·  " + (p.fecha||"");
+  $("#ov").classList.add("open");
+  showMedia();
+}
+function closeOv(){ $("#ov").classList.remove("open"); $("#ovBody").innerHTML=""; }
+
+var storyTimer = null;
+function openStory(idx){
+  var st = DB.stories[idx];
+  if(!st || !st.media) return;
+  var ov = $("#ov"), b = $("#ovBody");
+  ov.classList.add("open");
+  $("#ovTitle").textContent = "Historia " + (st.fecha||"");
+  $("#ovMeta").textContent = (st.vistas||0) + " vistas  ·  " + (st.likes||0) + " likes";
+  b.innerHTML = "";
+  var bar = document.createElement("div"); bar.className = "sbar";
+  st.media.forEach(function(_, i){
+    var it = document.createElement("i"); it.className = i < 0 ? "" : "";
+    if(i === 0) it.className = "act";
+    it.style.setProperty("--d", "8s");
+    it.innerHTML = "<b></b>";
+    bar.appendChild(it);
+  });
+  b.appendChild(bar);
+  var el = document.createElement(st.media[0].tipo === "video" ? "video" : "img");
+  el.src = src(st.media[0]);
+  el.style.maxHeight = "78vh";
+  if(el.tagName === "VIDEO"){ el.autoplay = true; el.playsInline = true; el.controls = true; }
+  b.appendChild(el);
+  var btns = document.createElement("div");
+  btns.style.cssText = "position:absolute;bottom:10px;display:flex;gap:8px";
+  var dl = document.createElement("button"); dl.className="btn"; dl.textContent="Descargar historia";
+  dl.onclick = function(){ download(st.media[0], "historia_" + idx); };
+  btns.appendChild(dl); b.appendChild(btns);
+  clearTimeout(storyTimer);
+  storyTimer = setTimeout(function(){ closeOv(); if(DB.stories[idx+1]) openStory(idx+1); }, 8000);
+}
+
+/* ---------- descarga de archivos ---------- */
+function download(m, name){
+  if(!m) return;
+  var a = document.createElement("a");
+  a.href = src(m);
+  a.download = USER + "_" + name + (m.tipo === "video" ? ".mp4" : ".jpg");
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function dlSelected(){
+  var sel = Array.prototype.slice.call(document.querySelectorAll(".card.picked"));
+  if(!sel.length){ alert("No elegiste nada."); return; }
+  var jobs = [];
+  sel.forEach(function(c){
+    var p = DB.posts.filter(function(x){ return x.id === c.dataset.id; })[0];
+    if(p) (p.media||[]).forEach(function(m, i){ jobs.push({m:m, n:p.id + "_" + (i+1)}); });
+  });
+  var bar = $("#dlbar"); bar.classList.add("show");
+  var k = 0;
+  function step(){
+    if(k >= jobs.length){ bar.classList.remove("show"); return; }
+    download(jobs[k].m, jobs[k].n);
+    k++;
+    $("#dlPr").style.width = (k/jobs.length*100) + "%";
+    $("#dlTx").textContent = k + " / " + jobs.length;
+    setTimeout(step, 450);
+  }
+  step();
+}
+
+/* ---------- sincronización ---------- */
+function esc(s){ return (s||"").replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+function sync(){
+  if(busy) return Promise.resolve();
+  busy = true;
+  err(""); $("#err").style.display = "none";
+  return fetch("https://r.jina.ai/https://www.tiktok.com/@" + USER, {cache:"no-store"})
+  .then(function(r){ return r.text(); })
+  .then(function(txt){
+    /* métricas */
+    var f = txt.match(/([\d.,]+[KMB]?)\s*following/i);
+    var g = txt.match(/([\d.,]+[KMB]?)\s*followers/i);
+    var l = txt.match(/([\d.,]+[KMB]?)\s*likes/i);
+    if(f) DB.stats.following = f[1];
+    if(g) DB.stats.followers = g[1];
+    if(l) DB.stats.likes = l[1];
+
+    /* foto de perfil */
+    var av = txt.match(/!\[[^\]]*\]\((https:\/\/[^)]*tiktokcdn[^)]*)\)/);
+    if(!av) av = txt.match(/(https:\/\/p\d+-[a-z]+-sign[^)\s"]+)/);
+    if(av && !DB.avatar){
+      fetchAs(av[1], true).then(function(b){ DB.avatar = b; save(); paint(); }).catch(function(){});
+    }
+
+    /* videos e imágenes sueltos */
+    var vids = txt.match(/https:\/\/[^\s")]+\.mp4[^\s")]*/g) || [];
+    var imgs = (txt.match(/https:\/\/[^\s")]+\.(?:jpe?g|webp|png)[^\s")]*/g) || [])
+               .filter(function(u){ return u.indexOf("avatar") === -1; });
+    var all = vids.map(function(u){ return {url:u, tipo:"video"}; })
+              .concat(imgs.map(function(u){ return {url:u, tipo:"img"}; }));
+
+    var nuevos = 0;
+    all.forEach(function(m){
+      var clave = m.url.split("?")[0];
+      var existe = DB.posts.concat(DB.stories).some(function(p){
+        return (p.media||[]).some(function(x){ return x.clave === clave; });
+      });
+      if(existe) return;
+      var id = "p" + Date.now() + Math.floor(Math.random()*999);
+      DB.posts.push({ id:id, texto:"", vistas:0, likes:0, fecha:new Date().toISOString().slice(0,10),
+                      media:[{ url:m.url, tipo:m.tipo, clave:clave }] });
+      nuevos++;
+    });
+    if(nuevos) save();
+    paint();
+    return guardarPendientes();
+  })
+  .catch(function(e){ err("Sync: " + e.message); })
+  .finally(function(){ busy = false; });
+}
+
+function guardarPendientes(){
+  var pend = [];
+  DB.stories.concat(DB.posts).forEach(function(p){
+    (p.media||[]).forEach(function(m){ if(!m.b64 && m.url) pend.push(m); });
+  });
+  if(!pend.length) return Promise.resolve();
+  var k = 0;
+  function next(){
+    if(k >= pend.length) return Promise.resolve();
+    var m = pend[k++];
+    return fetchAs(m.url, m.tipo === "img")
+      .then(function(b){ m.b64 = b; save(); paint(); })
+      .catch(function(){})
+      .then(function(){ return new Promise(function(r){ setTimeout(r, 250); }); })
+      .then(next);
+  }
+  return next();
+}
+
+/* ---------- arranque ---------- */
+load();
+paint();
+if(!DB.posts.length){ $("#stEmpty").textContent = "buscando…"; }
+sync().then(function(){ if(!DB.stories.length) $("#stEmpty").textContent = "Sin historias archivadas."; });
+setInterval(sync, 600000);
+
+$("#ovX").onclick = closeOv;
+$("#ovDl").onclick = function(){
+  if(cur.list[cur.i]) download(cur.list[cur.i], "post_" + cur.i);
+};
+$("#sync").onclick = function(){ $("#sync").textContent = "Actualizando…"; sync().then(function(){ $("#sync").textContent = "Actualizar"; }); };
+$("#dlmode").onclick = function(){
+  document.body.classList.toggle("dlmode");
+  this.classList.toggle("on");
+  $("#dlbar").classList.toggle("show", document.body.classList.contains("dlmode"));
+  document.querySelectorAll(".card.picked").forEach(function(c){ c.classList.remove("picked"); });
+};
+$("#dlGo").onclick = dlSelected;
+$("#dlX").onclick = function(){
+  document.body.classList.remove("dlmode");
+  $("#dlmode").classList.remove("on");
+  $("#dlbar").classList.remove("show");
+};
+$("#exp").onclick = function(){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(DB)], {type:"application/json"}));
+  a.download = "respaldo_carmona.json"; a.click();
+};
+$("#imp").onclick = function(){ $("#impf").click(); };
+$("#impf").onchange = function(e){
+  var f = e.target.files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){ try{ DB = Object.assign(DB, JSON.parse(r.result)); save(); paint(); }catch(x){ err("JSON inválido"); } };
+  r.readAsText(f);
+};
+</script>
+</body>
+</html>
