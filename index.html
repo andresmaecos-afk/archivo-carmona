@@ -6,18 +6,21 @@
 <title>@dlg_carmona5 — archivo</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0b0b0f;--card:#16161d;--line:#2a2a35;--tx:#f1f1f4;--mut:#8b8b98;--pk:#fe2c55;--cy:#25f4ee}
-body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:40px}
+:root{--bg:#0b0b0f;--card:#16161d;--line:#2a2a35;--tx:#f1f1f4;--mut:#8b8b98;--pk:#fe2c55;--cy:#25f4ee;--ok:#2fd47a}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:70px}
 .wrap{max-width:780px;margin:0 auto;padding:0 14px}
-#err{display:none;background:#4a0d16;border:1px solid var(--pk);color:#ffd7de;padding:10px 12px;border-radius:10px;font:12px/1.5 monospace;margin:10px 0;white-space:pre-wrap;word-break:break-word}
+#log{display:none;background:#12121a;border:1px solid var(--line);color:#b9b9c6;padding:10px 12px;border-radius:10px;font:11.5px/1.6 monospace;margin:10px 0;white-space:pre-wrap;word-break:break-word;max-height:200px;overflow:auto}
+#log.show{display:block}
+#log .e{color:#ff8fa3}
+#log .g{color:var(--ok)}
 .top{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
-.top b{font-size:14px;letter-spacing:.3px}
+.top b{font-size:13px;letter-spacing:.3px}
+.ver{margin-left:auto;font:700 11px monospace;border:1px solid var(--cy);color:var(--cy);border-radius:6px;padding:2px 7px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--pk);animation:p 1.6s infinite}
 @keyframes p{50%{opacity:.25}}
 .hd{display:flex;gap:14px;align-items:center;padding:18px 0}
-.av{width:92px;height:92px;border-radius:50%;flex:0 0 auto;padding:3px;background:conic-gradient(var(--cy),var(--pk),var(--cy));position:relative}
-.av img,.av .fb{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#222;display:block}
-.av .fb{display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--mut)}
+.av{width:92px;height:92px;border-radius:50%;flex:0 0 auto;padding:3px;background:conic-gradient(var(--cy),var(--pk),var(--cy))}
+.av img,.av .fb{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#222;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--mut)}
 .hd h1{font-size:21px;line-height:1.2}
 .hd .u{color:var(--mut);font-size:14px;margin-top:2px}
 .hd .b{font-size:13px;margin-top:6px}
@@ -30,10 +33,12 @@ body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSyst
 .btn:hover{border-color:#45455a}
 .btn.on{background:var(--pk);border-color:var(--pk)}
 .btn.gh{background:transparent}
+.add{display:flex;gap:8px;padding-bottom:8px}
+.add input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--tx);font-size:13px;min-width:0}
 .chips{display:flex;gap:7px;flex-wrap:wrap;padding-bottom:6px}
 .chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--mut)}
 .chip.live{border-color:var(--pk);color:#ffb3c1}
-h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;padding:22px 0 10px;color:var(--tx)}
+h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;padding:22px 0 10px}
 .ring{display:flex;gap:14px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}
 .ring::-webkit-scrollbar{display:none}
 .st{flex:0 0 auto;width:78px;text-align:center;cursor:pointer}
@@ -44,51 +49,46 @@ h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;padding:22px 0 1
 .card{position:relative;aspect-ratio:9/14;background:var(--card);border-radius:8px;overflow:hidden;cursor:pointer}
 .card img,.card video{width:100%;height:100%;object-fit:cover;display:block;background:#1c1c25}
 .card .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);text-align:center;padding:8px}
-.card .badge{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.72);border-radius:6px;padding:2px 7px;font-size:10px;font-weight:700;backdrop-filter:blur(4px)}
+.card .badge{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.72);border-radius:6px;padding:2px 7px;font-size:10px;font-weight:700}
 .card .sel{position:absolute;inset:0;border:2.5px solid transparent;border-radius:8px;pointer-events:none}
 .card.picked .sel{border-color:var(--pk);background:rgba(254,44,85,.18)}
 .card .chk{position:absolute;top:6px;left:6px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.6);border:1.5px solid #fff;display:none;align-items:center;justify-content:center;font-size:12px}
 .dlmode .chk{display:flex}
 .card.picked .chk{background:var(--pk);border-color:var(--pk)}
-.empty{color:var(--mut);font-size:13px;padding:16px 0;text-align:center}
-.foot{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--mut);line-height:1.7}
+.empty{color:var(--mut);font-size:13px;padding:16px 0;text-align:center;grid-column:1/-1}
+.foot{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--mut);line-height:1.8}
 .foot b{color:var(--tx)}
-/* viewer */
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.95);display:none;flex-direction:column;z-index:50}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.96);display:none;flex-direction:column;z-index:50}
 .ov.open{display:flex}
-.ov .bar{display:flex;gap:10px;padding:10px 14px;align-items:center;border-bottom:1px solid #222}
+.ov .bar{display:flex;gap:8px;padding:10px 12px;align-items:center;border-bottom:1px solid #222}
 .ov .bar .sp{flex:1;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ov .body{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden;position:relative}
+.ov .body{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden;position:relative;min-height:0}
 .ov .body img,.ov .body video{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
 .ov .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.6);border:1px solid #333;color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
-.ov .nav.l{left:8px}.ov .nav.r{right:8px}
+.ov .nav.l{left:6px}.ov .nav.r{right:6px}
 .ov .meta{padding:10px 14px;font-size:12px;color:var(--mut);border-top:1px solid #222;max-height:26vh;overflow:auto}
-/* story */
-.sbar{display:flex;gap:3px;padding:8px 10px}
+.sbar{display:flex;gap:3px;position:absolute;top:6px;left:8px;right:8px;z-index:3}
 .sbar i{flex:1;height:2.5px;background:#3a3a45;border-radius:2px;overflow:hidden}
 .sbar i b{display:block;height:100%;width:0;background:#fff}
 .sbar i.done b{width:100%}
-.sbar i.act b{animation:fill var(--d) linear forwards}
-@keyframes fill{to{width:100%}}
-/* download */
 .dlbar{position:fixed;left:0;right:0;bottom:0;background:#101018;border-top:1px solid var(--line);padding:12px 14px;display:none;z-index:40;gap:10px;align-items:center}
 .dlbar.show{display:flex}
 .dlbar .pr{flex:1;height:6px;background:#26262f;border-radius:3px;overflow:hidden}
 .dlbar .pr b{display:block;height:100%;width:0;background:var(--pk);transition:width .3s}
-.dlbar small{font-size:11px;color:var(--mut);min-width:64px;text-align:right}
+.dlbar small{font-size:11px;color:var(--mut);min-width:60px;text-align:right}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><span class="dot"></span><b>ARCHIVO PERMANENTE — @dlg_carmona5</b></div>
-  <div id="err"></div>
+  <div class="top"><span class="dot"></span><b>ARCHIVO PERMANENTE</b><span class="ver">v5</span></div>
+  <div id="log"></div>
 
   <div class="hd">
     <div class="av" id="av"><div class="fb">E</div></div>
     <div>
-      <h1>Estrella</h1>
+      <h1 id="nm">Estrella</h1>
       <div class="u">@dlg_carmona5</div>
-      <div class="b">⭐ ig:hi_sarahi00</div>
+      <div class="b" id="bio">⭐ ig:hi_sarahi00</div>
     </div>
   </div>
   <div class="stats">
@@ -100,26 +100,31 @@ h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;padding:22px 0 1
   <div class="acts">
     <a class="btn" href="https://www.tiktok.com/@dlg_carmona5" target="_blank" rel="noopener">Ver en TikTok</a>
     <button class="btn" id="dlmode">Modo descarga</button>
-    <button class="btn gh" id="sync">Actualizar</button>
+    <button class="btn" id="sync">Actualizar</button>
+    <button class="btn gh" id="diag">Diagnóstico</button>
+  </div>
+  <div class="add">
+    <input id="link" placeholder="Pega un enlace de TikTok y dale +">
+    <button class="btn" id="addBtn">+</button>
   </div>
   <div class="chips">
     <span class="chip live">● archivo permanente</span>
     <span class="chip" id="c1">0 historias</span>
     <span class="chip" id="c2">0 publicaciones</span>
     <span class="chip" id="c3">0 guardados</span>
+    <span class="chip" id="c4">0 pendientes</span>
   </div>
 
   <h2>Historias</h2>
-  <div class="ring" id="stories"><div class="empty" id="stEmpty">iniciando…</div></div>
+  <div class="ring" id="stories"></div>
 
   <h2>Publicaciones</h2>
   <div class="grid" id="grid"></div>
 
   <div class="foot">
-    <b>Actualización automática</b><br>
-    Cada 10 minutos busca lo nuevo y lo suma. Nada se borra nunca.<br><br>
-    <b>Guardado local</b><br>
-    Las imágenes y videos se bajan y se congelan dentro de este navegador. Ya no dependen de enlaces que expiran.<br><br>
+    <b>Actualización automática</b> cada 10 minutos. Nada se borra nunca.<br>
+    <b>Los archivos se guardan dentro de este navegador</b>, no dependen de TikTok.<br><br>
+    <button class="btn gh" id="retry">Reintentar pendientes</button>
     <button class="btn gh" id="exp">Exportar respaldo</button>
     <button class="btn gh" id="imp">Importar respaldo</button>
     <input type="file" id="impf" accept=".json" hidden>
@@ -146,301 +151,477 @@ h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;padding:22px 0 1
 <script>
 "use strict";
 var $ = function(s){ return document.querySelector(s); };
-function err(m){ var e=$("#err"); e.style.display="block"; e.textContent += m + "\n"; }
-window.onerror = function(m,src,l){ err("ERROR: " + m + " (línea " + l + ")"); };
+var LOGN = 0;
+function log(m, cls){
+  var l = $("#log"); if(!l) return;
+  l.classList.add("show");
+  l.innerHTML += '<div class="' + (cls||"") + '">' + String(m).replace(/</g,"&lt;") + "</div>";
+  l.scrollTop = l.scrollHeight;
+  if(++LOGN > 140) l.innerHTML = "";
+}
+window.onerror = function(m, s, l){ log("ERROR línea " + l + ": " + m, "e"); };
 
 var USER = "dlg_carmona5";
-var KEY  = "carmona_v3";
-var PROXIES = [
-  "https://wsrv.nl/?url=",
-  "https://images.weserv.nl/?url=",
+var KEY  = "carmona_v5";
+var PROX = [
   "https://api.allorigins.win/raw?url=",
-  "https://corsproxy.io/?"
+  "https://api.codetabs.com/v1/proxy?quest=",
+  "https://corsproxy.io/?",
+  "https://r.jina.ai/"
+];
+var IMGPROX = [
+  "https://wsrv.nl/?output=jpg&w=1440&q=88&url=",
+  "https://images.weserv.nl/?output=jpg&w=1440&q=88&url="
 ];
 
-var DB = { avatar:"", stories:[], posts:[], stats:{}, last:0 };
+var DB = { avatarKey:"", stories:[], posts:[], stats:{}, last:0 };
 var busy = false;
+var urls = {};
+
+var IDB = (function(){
+  var p = null;
+  function db(){
+    if(!p) p = new Promise(function(res, rej){
+      var r = indexedDB.open("carmona_bin", 1);
+      r.onupgradeneeded = function(){ r.result.createObjectStore("m"); };
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error); };
+    });
+    return p;
+  }
+  return {
+    put: function(k, blob){
+      return db().then(function(d){
+        return new Promise(function(res, rej){
+          var t = d.transaction("m","readwrite");
+          t.objectStore("m").put(blob, k);
+          t.oncomplete = function(){ res(); };
+          t.onerror = function(){ rej(t.error); };
+        });
+      });
+    },
+    get: function(k){
+      return db().then(function(d){
+        return new Promise(function(res, rej){
+          var t = d.transaction("m","readonly");
+          var q = t.objectStore("m").get(k);
+          q.onsuccess = function(){ res(q.result || null); };
+          q.onerror = function(){ rej(q.error); };
+        });
+      });
+    }
+  };
+})();
 
 function load(){
-  try{
-    var r = localStorage.getItem(KEY);
-    if(r) DB = Object.assign(DB, JSON.parse(r));
-  }catch(e){ err("No se pudo leer el almacén: " + e.message); }
+  try{ var r = localStorage.getItem(KEY); if(r) DB = Object.assign(DB, JSON.parse(r)); }
+  catch(e){ log("almacén: " + e.message, "e"); }
 }
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(DB)); }
-  catch(e){ err("Almacén lleno o bloqueado: " + e.message); }
+  catch(e){ log("almacén lleno", "e"); }
 }
 
-/* ---------- descarga binaria con proxies en cascada ---------- */
-function isImg(b){
-  var u = new Uint8Array(b.slice(0,12));
-  return (u[0]===255&&u[1]===216) || (u[0]===137&&u[1]===80) || (u[0]===71&&u[1]===73) ||
-         (u[8]===87&&u[9]===69&&u[10]===66&&u[11]===80) || (u[4]===102&&u[5]===116&&u[6]===121&&u[7]===112);
-}
-function toB64(buf, type){
-  var s = "", c = new Uint8Array(buf), i;
-  for(i=0;i<c.length;i+=8192){ s += String.fromCharCode.apply(null, c.subarray(i,i+8192)); }
-  return "data:" + type + ";base64," + btoa(s);
-}
-function fetchAs(url, wantImg, tries){
-  tries = tries || 0;
-  if(tries >= PROXIES.length) return Promise.reject(new Error("todos los proxies fallaron"));
-  var p = PROXIES[tries] + encodeURIComponent(url);
-  return fetch(p, {cache:"no-store"}).then(function(r){
-    if(!r.ok) throw new Error("HTTP " + r.status);
-    return r.arrayBuffer();
-  }).then(function(b){
-    if(b.byteLength < 500) throw new Error("respuesta vacía");
-    if(wantImg && !isImg(b)) throw new Error("no es imagen");
-    var ct = wantImg ? "image/jpeg" : "video/mp4";
-    return toB64(b, ct);
-  }).catch(function(){ return fetchAs(url, wantImg, tries+1); });
-}
-
-/* ---------- pintado ---------- */
-function src(it){
-  return it.b64 || it.url || "";
-}
-function paint(){
-  var av = $("#av");
-  if(DB.avatar){
-    av.innerHTML = '<img alt="">';
-    av.firstChild.src = src({b64:DB.avatar});
-  } else {
-    av.innerHTML = '<div class="fb">E</div>';
-  }
-  var s = DB.stats || {};
-  $("#s1").textContent = s.following || "—";
-  $("#s2").textContent = s.followers || "—";
-  $("#s3").textContent = s.likes || "—";
-  $("#c1").textContent = DB.stories.length + " historias";
-  $("#c2").textContent = DB.posts.length + " publicaciones";
-  var g = 0;
-  DB.stories.concat(DB.posts).forEach(function(p){ (p.media||[]).forEach(function(m){ if(m.b64) g++; }); });
-  $("#c3").textContent = g + " guardados";
-
-  var sr = $("#stories");
-  sr.innerHTML = "";
-  if(!DB.stories.length){
-    sr.innerHTML = '<div class="empty">Sin historias archivadas todavía.</div>';
-  } else {
-    DB.stories.forEach(function(st, i){
-      var d = document.createElement("div");
-      d.className = "st";
-      d.innerHTML = '<div class="c"><div class="fb">▶</div></div><small>' + (st.fecha||"") + '</small>';
-      var c = d.firstChild;
-      if(st.cover){
-        var im = new Image(); im.src = src({b64:st.cover}); c.innerHTML = ""; c.appendChild(im);
-      }
-      d.onclick = function(){ openStory(i); };
-      sr.appendChild(d);
-    });
-  }
-
-  var gr = $("#grid");
-  gr.innerHTML = "";
-  if(!DB.posts.length){
-    gr.innerHTML = '<div class="empty" style="grid-column:1/-1">Sin publicaciones archivadas todavía. Toca Actualizar.</div>';
-  }
-  DB.posts.slice().reverse().forEach(function(p){
-    var d = document.createElement("div");
-    d.className = "card";
-    d.dataset.id = p.id;
-    var m0 = (p.media||[])[0] || {};
-    var inner = "";
-    if(m0.b64 && (m0.tipo==="video")) inner = '<video src="' + m0.b64 + '" muted playsinline preload="metadata"></video>';
-    else if(m0.b64) inner = '<img src="' + m0.b64 + '" alt="" loading="lazy">';
-    else inner = '<div class="ph">' + (m0.tipo==="video" ? "🎬 video" : "🖼 foto") + '<br>sin guardar</div>';
-    d.innerHTML = inner +
-      '<div class="sel"></div><div class="chk">✓</div>' +
-      ((p.media||[]).length > 1 ? '<div class="badge">' + p.media.length + '</div>' : (m0.tipo==="video" ? '<div class="badge">▶</div>' : ""));
-    d.onclick = function(){
-      if(document.body.classList.contains("dlmode")){ d.classList.toggle("picked"); return; }
-      openPost(p.id);
-    };
-    gr.appendChild(d);
-  });
-}
-
-/* ---------- visor ---------- */
-var cur = { list:[], i:0, title:"" };
-function showMedia(){
-  var m = cur.list[cur.i];
-  if(!m) return;
-  var b = $("#ovBody");
-  b.innerHTML = "";
-  var el = document.createElement(m.tipo === "video" ? "video" : "img");
-  el.src = src(m);
-  if(m.tipo === "video"){ el.controls = true; el.autoplay = true; el.playsInline = true; el.muted = false; }
-  b.appendChild(el);
-  if(cur.list.length > 1){
-    if(cur.i > 0){ var l=document.createElement("button"); l.className="nav l"; l.textContent="‹"; l.onclick=function(){cur.i--;showMedia();}; b.appendChild(l); }
-    if(cur.i < cur.list.length-1){ var r=document.createElement("button"); r.className="nav r"; r.textContent="›"; r.onclick=function(){cur.i++;showMedia();}; b.appendChild(r); }
-  }
-  $("#ovTitle").textContent = cur.title + (cur.list.length>1 ? " · " + (cur.i+1) + "/" + cur.list.length : "");
-}
-function openPost(id){
-  var p = DB.posts.filter(function(x){ return x.id === id; })[0];
-  if(!p) return;
-  cur = { list:p.media||[], i:0, title:p.texto || "Publicación" };
-  $("#ovMeta").textContent = (p.texto||"") + "  ·  " + (p.vistas||0) + " vistas  ·  " + (p.likes||0) + " likes  ·  " + (p.fecha||"");
-  $("#ov").classList.add("open");
-  showMedia();
-}
-function closeOv(){ $("#ov").classList.remove("open"); $("#ovBody").innerHTML=""; }
-
-var storyTimer = null;
-function openStory(idx){
-  var st = DB.stories[idx];
-  if(!st || !st.media) return;
-  var ov = $("#ov"), b = $("#ovBody");
-  ov.classList.add("open");
-  $("#ovTitle").textContent = "Historia " + (st.fecha||"");
-  $("#ovMeta").textContent = (st.vistas||0) + " vistas  ·  " + (st.likes||0) + " likes";
-  b.innerHTML = "";
-  var bar = document.createElement("div"); bar.className = "sbar";
-  st.media.forEach(function(_, i){
-    var it = document.createElement("i"); it.className = i < 0 ? "" : "";
-    if(i === 0) it.className = "act";
-    it.style.setProperty("--d", "8s");
-    it.innerHTML = "<b></b>";
-    bar.appendChild(it);
-  });
-  b.appendChild(bar);
-  var el = document.createElement(st.media[0].tipo === "video" ? "video" : "img");
-  el.src = src(st.media[0]);
-  el.style.maxHeight = "78vh";
-  if(el.tagName === "VIDEO"){ el.autoplay = true; el.playsInline = true; el.controls = true; }
-  b.appendChild(el);
-  var btns = document.createElement("div");
-  btns.style.cssText = "position:absolute;bottom:10px;display:flex;gap:8px";
-  var dl = document.createElement("button"); dl.className="btn"; dl.textContent="Descargar historia";
-  dl.onclick = function(){ download(st.media[0], "historia_" + idx); };
-  btns.appendChild(dl); b.appendChild(btns);
-  clearTimeout(storyTimer);
-  storyTimer = setTimeout(function(){ closeOv(); if(DB.stories[idx+1]) openStory(idx+1); }, 8000);
-}
-
-/* ---------- descarga de archivos ---------- */
-function download(m, name){
-  if(!m) return;
-  var a = document.createElement("a");
-  a.href = src(m);
-  a.download = USER + "_" + name + (m.tipo === "video" ? ".mp4" : ".jpg");
-  document.body.appendChild(a); a.click(); a.remove();
-}
-function dlSelected(){
-  var sel = Array.prototype.slice.call(document.querySelectorAll(".card.picked"));
-  if(!sel.length){ alert("No elegiste nada."); return; }
-  var jobs = [];
-  sel.forEach(function(c){
-    var p = DB.posts.filter(function(x){ return x.id === c.dataset.id; })[0];
-    if(p) (p.media||[]).forEach(function(m, i){ jobs.push({m:m, n:p.id + "_" + (i+1)}); });
-  });
-  var bar = $("#dlbar"); bar.classList.add("show");
-  var k = 0;
+function fetchText(url){
+  var i = 0;
   function step(){
-    if(k >= jobs.length){ bar.classList.remove("show"); return; }
-    download(jobs[k].m, jobs[k].n);
-    k++;
-    $("#dlPr").style.width = (k/jobs.length*100) + "%";
-    $("#dlTx").textContent = k + " / " + jobs.length;
-    setTimeout(step, 450);
+    if(i >= PROX.length) return Promise.reject(new Error("ningún lector respondió"));
+    var base = PROX[i++];
+    var full = base.indexOf("r.jina.ai") > -1 ? base + url : base + encodeURIComponent(url);
+    log("· lector " + i + "/" + PROX.length);
+    return fetch(full, { cache:"no-store" })
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .then(function(t){ if(!t || t.length < 1500) throw new Error("respuesta corta"); return t; })
+      .catch(function(e){ log("  falló: " + e.message, "e"); return step(); });
   }
-  step();
+  return step();
 }
 
-/* ---------- sincronización ---------- */
-function esc(s){ return (s||"").replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-
-function sync(){
-  if(busy) return Promise.resolve();
-  busy = true;
-  err(""); $("#err").style.display = "none";
-  return fetch("https://r.jina.ai/https://www.tiktok.com/@" + USER, {cache:"no-store"})
-  .then(function(r){ return r.text(); })
-  .then(function(txt){
-    /* métricas */
-    var f = txt.match(/([\d.,]+[KMB]?)\s*following/i);
-    var g = txt.match(/([\d.,]+[KMB]?)\s*followers/i);
-    var l = txt.match(/([\d.,]+[KMB]?)\s*likes/i);
-    if(f) DB.stats.following = f[1];
-    if(g) DB.stats.followers = g[1];
-    if(l) DB.stats.likes = l[1];
-
-    /* foto de perfil */
-    var av = txt.match(/!\[[^\]]*\]\((https:\/\/[^)]*tiktokcdn[^)]*)\)/);
-    if(!av) av = txt.match(/(https:\/\/p\d+-[a-z]+-sign[^)\s"]+)/);
-    if(av && !DB.avatar){
-      fetchAs(av[1], true).then(function(b){ DB.avatar = b; save(); paint(); }).catch(function(){});
-    }
-
-    /* videos e imágenes sueltos */
-    var vids = txt.match(/https:\/\/[^\s")]+\.mp4[^\s")]*/g) || [];
-    var imgs = (txt.match(/https:\/\/[^\s")]+\.(?:jpe?g|webp|png)[^\s")]*/g) || [])
-               .filter(function(u){ return u.indexOf("avatar") === -1; });
-    var all = vids.map(function(u){ return {url:u, tipo:"video"}; })
-              .concat(imgs.map(function(u){ return {url:u, tipo:"img"}; }));
-
-    var nuevos = 0;
-    all.forEach(function(m){
-      var clave = m.url.split("?")[0];
-      var existe = DB.posts.concat(DB.stories).some(function(p){
-        return (p.media||[]).some(function(x){ return x.clave === clave; });
-      });
-      if(existe) return;
-      var id = "p" + Date.now() + Math.floor(Math.random()*999);
-      DB.posts.push({ id:id, texto:"", vistas:0, likes:0, fecha:new Date().toISOString().slice(0,10),
-                      media:[{ url:m.url, tipo:m.tipo, clave:clave }] });
-      nuevos++;
-    });
-    if(nuevos) save();
-    paint();
-    return guardarPendientes();
-  })
-  .catch(function(e){ err("Sync: " + e.message); })
-  .finally(function(){ busy = false; });
+function esBinario(buf, tipo){
+  var u = new Uint8Array(buf.slice(0, 12));
+  if(tipo === "img")
+    return (u[0]===255&&u[1]===216) || (u[0]===137&&u[1]===80) || (u[0]===71&&u[1]===73) ||
+           (u[8]===87&&u[9]===69&&u[10]===66&&u[11]===80) || (u[4]===102&&u[5]===116&&u[6]===121&&u[7]===112);
+  return (u[4]===102&&u[5]===116&&u[6]===121&&u[7]===112);
 }
 
-function guardarPendientes(){
-  var pend = [];
-  DB.stories.concat(DB.posts).forEach(function(p){
-    (p.media||[]).forEach(function(m){ if(!m.b64 && m.url) pend.push(m); });
+function bajar(url, tipo){
+  var lista = tipo === "img"
+    ? IMGPROX.map(function(p){ return p + encodeURIComponent(url); }).concat([url])
+    : ["https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
+       "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(url),
+       "https://corsproxy.io/?" + encodeURIComponent(url),
+       url];
+  var i = 0;
+  function step(){
+    if(i >= lista.length) return Promise.reject(new Error("archivo inaccesible"));
+    var u = lista[i++];
+    return fetch(u, { cache:"no-store" })
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+      .then(function(b){
+        if(b.byteLength < 900) throw new Error("muy pequeño");
+        if(!esBinario(b, tipo)) throw new Error("no es " + tipo);
+        return new Blob([b], { type: tipo === "img" ? "image/jpeg" : "video/mp4" });
+      })
+      .catch(function(){ return step(); });
+  }
+  return step();
+}
+
+function walk(n, fn, d){
+  d = d || 0;
+  if(!n || typeof n !== "object" || d > 22) return;
+  if(Array.isArray(n)){ for(var i=0;i<n.length;i++) walk(n[i], fn, d+1); return; }
+  fn(n);
+  for(var k in n){ if(Object.prototype.hasOwnProperty.call(n,k)) walk(n[k], fn, d+1); }
+}
+function sacarJSON(txt){
+  var m = txt.match(/id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/);
+  if(m){ try{ return JSON.parse(m[1]); }catch(e){ log("JSON roto", "e"); } }
+  var s = txt.match(/<script[^>]*id="SIGI_STATE"[^>]*>([\s\S]*?)<\/script>/);
+  if(s){ try{ return JSON.parse(s[1]); }catch(e){} }
+  return null;
+}
+function u1(o){
+  if(!o) return "";
+  if(typeof o === "string") return o;
+  if(o.urlList && o.urlList.length) return o.urlList[0];
+  if(o.UrlList && o.UrlList.length) return o.UrlList[0];
+  return "";
+}
+
+function procesar(data){
+  var user = null, items = [];
+  walk(data, function(n){
+    if(!user && (n.avatarLarger || n.avatarMedium) && (n.uniqueId || n.secUid)) user = n;
+    var esPost = (n.imagePost && n.imagePost.images && n.imagePost.images.length) ||
+                 (n.video && (n.id || n.desc !== undefined) && n.stats);
+    if(esPost && n.id) items.push(n);
   });
-  if(!pend.length) return Promise.resolve();
-  var k = 0;
+
+  if(user){
+    var a = u1(user.avatarLarger) || u1(user.avatarMedium);
+    if(a) DB.avatarUrl = a;
+    if(user.nickname) $("#nm").textContent = user.nickname;
+    if(user.signature) $("#bio").textContent = user.signature;
+    var st = user.stats || {};
+    if(st.followerCount) DB.stats.followers = st.followerCount;
+    if(st.followingCount) DB.stats.following = st.followingCount;
+    if(st.heartCount) DB.stats.likes = st.heartCount;
+    if(user.secUid) DB.secUid = user.secUid;
+  }
+
+  var n = 0;
+  items.forEach(function(it){
+    var id = String(it.id);
+    if(DB.posts.some(function(p){ return p.id === id; })) return;
+    var media = [];
+    ((it.imagePost && it.imagePost.images) || []).forEach(function(im){
+      var u = u1(im && im.imageURL); if(u) media.push({ url:u, tipo:"img" });
+    });
+    if(!media.length){
+      var v = it.video || {};
+      var vu = u1(v.playAddr) || u1(v.downloadAddr) ||
+               (v.bitrateInfo && v.bitrateInfo[0] && u1(v.bitrateInfo[0].PlayAddr)) || "";
+      if(vu) media.push({ url:vu, tipo:"video" });
+    }
+    if(!media.length) return;
+    DB.posts.push({
+      id: id, texto: it.desc || "",
+      vistas: (it.stats && it.stats.playCount) || 0,
+      likes: (it.stats && it.stats.diggCount) || 0,
+      fecha: it.createTime ? new Date(it.createTime*1000).toISOString().slice(0,10) : "",
+      media: media, tipo: media[0].tipo
+    });
+    n++;
+  });
+  log("elementos: " + items.length + ", nuevos: " + n, "g");
+  return n;
+}
+
+function pendientes(){
+  var out = [];
+  DB.posts.forEach(function(p){
+    (p.media||[]).forEach(function(m, i){ if(!m.ok && m.url) out.push({ m:m, k:"p_" + p.id + "_" + i }); });
+  });
+  return out;
+}
+
+function guardar(){
+  var jobs = pendientes();
+  if(!jobs.length){ log("nada pendiente", "g"); return Promise.resolve(); }
+  log("bajando " + jobs.length + " archivos…");
+  var i = 0, ok = 0, fail = 0;
   function next(){
-    if(k >= pend.length) return Promise.resolve();
-    var m = pend[k++];
-    return fetchAs(m.url, m.tipo === "img")
-      .then(function(b){ m.b64 = b; save(); paint(); })
-      .catch(function(){})
-      .then(function(){ return new Promise(function(r){ setTimeout(r, 250); }); })
-      .then(next);
+    if(i >= jobs.length){
+      log("guardados " + ok + ", fallaron " + fail, ok ? "g" : "e");
+      pintar();
+      return Promise.resolve();
+    }
+    var j = jobs[i++];
+    return bajar(j.m.url, j.m.tipo).then(function(blob){
+      return IDB.put(j.k, blob).then(function(){
+        j.m.key = j.k; j.m.ok = true; ok++;
+        urls[j.k] = URL.createObjectURL(blob);
+      });
+    }).catch(function(){ fail++; }).then(function(){
+      if(i % 2 === 0) pintar();
+      return new Promise(function(r){ setTimeout(r, 130); }).then(next);
+    });
   }
   return next();
 }
 
-/* ---------- arranque ---------- */
+function avatar(){
+  if(DB.avatarKey && urls[DB.avatarKey]) return Promise.resolve(urls[DB.avatarKey]);
+  if(!DB.avatarUrl) return Promise.resolve("");
+  return bajar(DB.avatarUrl, "img").then(function(b){
+    return IDB.put("avatar", b).then(function(){
+      DB.avatarKey = "avatar"; save();
+      urls["avatar"] = URL.createObjectURL(b);
+      return urls["avatar"];
+    });
+  }).catch(function(){ return ""; });
+}
+
+function fuente(m){
+  if(m.key && urls[m.key]) return urls[m.key];
+  return m.url || "";
+}
+function pintar(){
+  try{
+    var av = $("#av");
+    if(DB.avatarKey && urls[DB.avatarKey]){
+      av.innerHTML = '<img alt="">'; av.firstChild.src = urls[DB.avatarKey];
+    }
+    var s = DB.stats || {};
+    $("#s1").textContent = s.following || "—";
+    $("#s2").textContent = s.followers || "—";
+    $("#s3").textContent = s.likes || "—";
+    $("#c1").textContent = DB.stories.length + " historias";
+    $("#c2").textContent = DB.posts.length + " publicaciones";
+    var g = 0;
+    DB.posts.concat(DB.stories).forEach(function(p){ (p.media||[]).forEach(function(m){ if(m.ok) g++; }); });
+    $("#c3").textContent = g + " guardados";
+    $("#c4").textContent = pendientes().length + " pendientes";
+
+    var sr = $("#stories");
+    sr.innerHTML = "";
+    if(!DB.stories.length) sr.innerHTML = '<div class="empty">Sin historias archivadas.</div>';
+    DB.stories.forEach(function(st, i){
+      var d = document.createElement("div");
+      d.className = "st";
+      var c = document.createElement("div"); c.className = "c";
+      var m = (st.media||[])[0] || {};
+      if(fuente(m)){ var im = new Image(); im.src = fuente(m); c.appendChild(im); }
+      else c.innerHTML = '<div class="fb">▶</div>';
+      d.appendChild(c);
+      var sm = document.createElement("small"); sm.textContent = st.fecha || "historia"; d.appendChild(sm);
+      d.onclick = function(){ verHistoria(i); };
+      sr.appendChild(d);
+    });
+
+    var gr = $("#grid");
+    gr.innerHTML = "";
+    if(!DB.posts.length) gr.innerHTML = '<div class="empty">Sin publicaciones todavía. Toca Actualizar.</div>';
+    DB.posts.slice().reverse().forEach(function(p){
+      var d = document.createElement("div");
+      d.className = "card"; d.dataset.id = p.id;
+      var m0 = (p.media||[])[0] || {};
+      var f = fuente(m0);
+      if(f && m0.tipo === "video"){
+        var v = document.createElement("video");
+        v.src = f; v.muted = true; v.playsInline = true; v.preload = "metadata";
+        d.appendChild(v);
+      } else if(f){
+        var im2 = document.createElement("img"); im2.src = f; im2.loading = "lazy"; d.appendChild(im2);
+      } else {
+        d.innerHTML = '<div class="ph">' + (m0.tipo === "video" ? "🎬 video" : "🖼 foto") + '<br>pendiente</div>';
+      }
+      d.innerHTML += '<div class="sel"></div><div class="chk">✓</div>';
+      if((p.media||[]).length > 1) d.innerHTML += '<div class="badge">' + p.media.length + '</div>';
+      else if(m0.tipo === "video") d.innerHTML += '<div class="badge">▶</div>';
+      d.onclick = function(){
+        if(document.body.classList.contains("dlmode")){ d.classList.toggle("picked"); return; }
+        verPost(p.id);
+      };
+      gr.appendChild(d);
+    });
+  }catch(e){ log("pintado: " + e.message, "e"); }
+}
+
+var cur = { list:[], i:0, title:"" };
+function pintaMedia(){
+  var m = cur.list[cur.i]; if(!m) return;
+  var b = $("#ovBody"); b.innerHTML = "";
+  var el = document.createElement(m.tipo === "video" ? "video" : "img");
+  el.src = fuente(m);
+  if(m.tipo === "video"){ el.controls = true; el.autoplay = true; el.playsInline = true; }
+  b.appendChild(el);
+  if(cur.list.length > 1){
+    if(cur.i > 0){ var l = document.createElement("button"); l.className = "nav l"; l.textContent = "‹"; l.onclick = function(){ cur.i--; pintaMedia(); }; b.appendChild(l); }
+    if(cur.i < cur.list.length - 1){ var r = document.createElement("button"); r.className = "nav r"; r.textContent = "›"; r.onclick = function(){ cur.i++; pintaMedia(); }; b.appendChild(r); }
+  }
+  $("#ovTitle").textContent = cur.title + (cur.list.length > 1 ? " · " + (cur.i+1) + "/" + cur.list.length : "");
+}
+function verPost(id){
+  var p = DB.posts.filter(function(x){ return x.id === id; })[0];
+  if(!p) return;
+  cur = { list: p.media || [], i: 0, title: p.texto || "Publicación" };
+  $("#ovMeta").textContent = (p.texto || "") + "  ·  " + (p.vistas||0) + " vistas  ·  " + (p.likes||0) + " likes  ·  " + (p.fecha||"") + (p.enlace ? "  ·  " + p.enlace : "");
+  $("#ov").classList.add("open");
+  pintaMedia();
+}
+var tHist = null;
+function cerrar(){ $("#ov").classList.remove("open"); $("#ovBody").innerHTML = ""; clearTimeout(tHist); }
+function verHistoria(i){
+  var st = DB.stories[i]; if(!st) return;
+  var b = $("#ovBody");
+  $("#ov").classList.add("open");
+  $("#ovTitle").textContent = "Historia " + (st.fecha || "");
+  $("#ovMeta").textContent = (st.vistas||0) + " vistas  ·  " + (st.likes||0) + " likes";
+  b.innerHTML = "";
+  var bar = document.createElement("div"); bar.className = "sbar";
+  (st.media||[]).forEach(function(){ bar.innerHTML += "<i><b></b></i>"; });
+  b.appendChild(bar);
+  var m = (st.media||[])[0] || {};
+  var el = document.createElement(m.tipo === "video" ? "video" : "img");
+  el.src = fuente(m);
+  if(m.tipo === "video"){ el.autoplay = true; el.playsInline = true; el.controls = true; }
+  b.appendChild(el);
+  var dl = document.createElement("button");
+  dl.className = "btn"; dl.textContent = "Descargar";
+  dl.style.cssText = "position:absolute;bottom:8px";
+  dl.onclick = function(){ bajarArchivo(m, "historia_" + i); };
+  b.appendChild(dl);
+  clearTimeout(tHist);
+  tHist = setTimeout(function(){ cerrar(); if(DB.stories[i+1]) verHistoria(i+1); }, 9000);
+}
+
+function bajarArchivo(m, nombre){
+  if(!m) return;
+  var a = document.createElement("a");
+  a.href = fuente(m);
+  a.download = USER + "_" + nombre + (m.tipo === "video" ? ".mp4" : ".jpg");
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function bajarSeleccion(){
+  var sel = [].slice.call(document.querySelectorAll(".card.picked"));
+  if(!sel.length){ alert("No elegiste nada."); return; }
+  var jobs = [];
+  sel.forEach(function(c){
+    var p = DB.posts.filter(function(x){ return x.id === c.dataset.id; })[0];
+    if(p) (p.media||[]).forEach(function(m, i){ jobs.push({ m:m, n:p.id + "_" + (i+1) }); });
+  });
+  var bar = $("#dlbar"); bar.classList.add("show");
+  var k = 0;
+  (function paso(){
+    if(k >= jobs.length){ bar.classList.remove("show"); return; }
+    bajarArchivo(jobs[k].m, jobs[k].n); k++;
+    $("#dlPr").style.width = (k/jobs.length*100) + "%";
+    $("#dlTx").textContent = k + " / " + jobs.length;
+    setTimeout(paso, 450);
+  })();
+}
+
+/* agrega una publicación pegando su enlace */
+function agregarEnlace(){
+  var v = ($("#link").value || "").trim();
+  var m = v.match(/tiktok\.com\/@[^/]+\/(?:video|photo)\/(\d+)/);
+  if(!m){ log("enlace no válido", "e"); return; }
+  var id = m[1];
+  if(DB.posts.some(function(p){ return p.id === id; })){ log("ya está archivada", "e"); return; }
+  log("consultando " + id + "…");
+  var api = "https://www.tiktok.com/oembed?url=" + encodeURIComponent(v);
+  fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(api), {cache:"no-store"})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var media = [];
+      if(j.thumbnail_url) media.push({ url: j.thumbnail_url, tipo:"img" });
+      DB.posts.push({ id:id, texto:j.title || "", vistas:0, likes:0, fecha:"",
+                      media:media, tipo:"img", enlace:v });
+      save(); pintar();
+      log("agregada: " + id, "g");
+      $("#link").value = "";
+      return guardar();
+    })
+    .catch(function(e){ log("no se pudo leer: " + e.message, "e"); });
+}
+
+function sync(){
+  if(busy) return Promise.resolve();
+  busy = true;
+  log("— sincronizando —");
+  return fetchText("https://www.tiktok.com/@" + USER + "/")
+    .then(function(txt){
+      var data = sacarJSON(txt);
+      if(!data){
+        log("sin JSON; modo texto", "e");
+        var vids = txt.match(/https:\/\/[^\s")]+\.mp4[^\s")]*/g) || [];
+        var imgs = (txt.match(/https:\/\/[^\s")]+\.(?:jpe?g|webp)[^\s")]*/g) || [])
+                    .filter(function(u){ return u.indexOf("avatar") < 0; });
+        var lista = vids.map(function(u){ return {url:u, tipo:"video"}; })
+                   .concat(imgs.map(function(u){ return {url:u, tipo:"img"}; }));
+        lista.forEach(function(m){
+          var id = "t" + m.url.slice(-20);
+          if(DB.posts.some(function(p){ return p.id === id; })) return;
+          DB.posts.push({ id:id, texto:"", vistas:0, likes:0, fecha:"", media:[m], tipo:m.tipo });
+        });
+        var av = txt.match(/!\[[^\]]*\]\((https:\/\/[^)]*tiktokcdn[^)]*)\)/);
+        if(av && !DB.avatarUrl) DB.avatarUrl = av[1];
+      } else {
+        procesar(data);
+      }
+      save(); pintar();
+      return avatar().then(function(){ pintar(); }).then(guardar);
+    })
+    .catch(function(e){ log("sync: " + e.message, "e"); })
+    .then(function(){ busy = false; log("— fin —"); });
+}
+
 load();
-paint();
-if(!DB.posts.length){ $("#stEmpty").textContent = "buscando…"; }
-sync().then(function(){ if(!DB.stories.length) $("#stEmpty").textContent = "Sin historias archivadas."; });
+pintar();
+(async function(){
+  var ks = [];
+  DB.posts.forEach(function(p){ (p.media||[]).forEach(function(m){ if(m.key) ks.push(m.key); }); });
+  for(var i=0;i<ks.length;i++){
+    try{ var b = await IDB.get(ks[i]); if(b) urls[ks[i]] = URL.createObjectURL(b); }catch(e){}
+  }
+  if(DB.avatarKey){ try{ var ab = await IDB.get("avatar"); if(ab) urls["avatar"] = URL.createObjectURL(ab); }catch(e){} }
+  pintar();
+  if(!DB.posts.length || Date.now() - (DB.last||0) > 600000){ DB.last = Date.now(); save(); sync(); }
+})();
 setInterval(sync, 600000);
 
-$("#ovX").onclick = closeOv;
-$("#ovDl").onclick = function(){
-  if(cur.list[cur.i]) download(cur.list[cur.i], "post_" + cur.i);
+$("#ovX").onclick = cerrar;
+$("#ovDl").onclick = function(){ if(cur.list[cur.i]) bajarArchivo(cur.list[cur.i], "post_" + cur.i); };
+$("#sync").onclick = function(){ var b = this; b.textContent = "Actualizando…"; sync().then(function(){ b.textContent = "Actualizar"; }); };
+$("#retry").onclick = function(){ guardar().then(pintar); };
+$("#addBtn").onclick = agregarEnlace;
+$("#diag").onclick = function(){
+  log("== diagnóstico v5 ==");
+  log("posts: " + DB.posts.length + " · " + $("#c3").textContent);
+  var p = pendientes();
+  log("pendientes: " + p.length);
+  if(p.length) log("1er enlace: " + p[0].m.url.slice(0, 80) + "…");
+  PROX.forEach(function(base, i){
+    var u = base.indexOf("r.jina.ai") > -1 ? base + "https://www.tiktok.com/@" + USER + "/" : base + encodeURIComponent("https://www.tiktok.com/@" + USER + "/");
+    fetch(u, {cache:"no-store"}).then(function(r){
+      return r.text().then(function(t){ log("lector " + (i+1) + ": HTTP " + r.status + ", " + t.length + " chars", r.ok ? "g" : "e"); });
+    }).catch(function(e){ log("lector " + (i+1) + ": " + e.message, "e"); });
+  });
+  log("probando imagen…");
+  fetch("https://wsrv.nl/?output=jpg&w=400&url=" + encodeURIComponent("https://sf16-scmcdn.ucloud.com/favicon.ico"), {cache:"no-store"})
+    .then(function(r){ log("wsrv: HTTP " + r.status, r.ok ? "g" : "e"); })
+    .catch(function(e){ log("wsrv: " + e.message, "e"); });
 };
-$("#sync").onclick = function(){ $("#sync").textContent = "Actualizando…"; sync().then(function(){ $("#sync").textContent = "Actualizar"; }); };
 $("#dlmode").onclick = function(){
   document.body.classList.toggle("dlmode");
   this.classList.toggle("on");
   $("#dlbar").classList.toggle("show", document.body.classList.contains("dlmode"));
   document.querySelectorAll(".card.picked").forEach(function(c){ c.classList.remove("picked"); });
 };
-$("#dlGo").onclick = dlSelected;
+$("#dlGo").onclick = bajarSeleccion;
 $("#dlX").onclick = function(){
   document.body.classList.remove("dlmode");
   $("#dlmode").classList.remove("on");
@@ -448,14 +629,14 @@ $("#dlX").onclick = function(){
 };
 $("#exp").onclick = function(){
   var a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(DB)], {type:"application/json"}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(DB)], { type:"application/json" }));
   a.download = "respaldo_carmona.json"; a.click();
 };
 $("#imp").onclick = function(){ $("#impf").click(); };
 $("#impf").onchange = function(e){
   var f = e.target.files[0]; if(!f) return;
   var r = new FileReader();
-  r.onload = function(){ try{ DB = Object.assign(DB, JSON.parse(r.result)); save(); paint(); }catch(x){ err("JSON inválido"); } };
+  r.onload = function(){ try{ DB = Object.assign(DB, JSON.parse(r.result)); save(); pintar(); }catch(x){ log("JSON inválido", "e"); } };
   r.readAsText(f);
 };
 </script>
