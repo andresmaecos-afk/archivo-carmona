@@ -85,7 +85,7 @@ h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;padding:22px 0 1
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><span class="dot"></span><b>ARCHIVO PERMANENTE</b><span class="ver">v10</span></div>
+  <div class="top"><span class="dot"></span><b>ARCHIVO PERMANENTE</b><span class="ver">v11</span></div>
   <div id="log"></div>
 
   <div class="hd">
@@ -171,10 +171,15 @@ function log(m, cls){
 window.onerror = function(m, s, l){ log("ERROR línea " + l + ": " + m, "e"); };
 
 var USER = "dlg_carmona5";
-var KEY  = "carmona_v10";
+var KEY  = "carmona_v11";
 var IMGPROX = [
   "https://wsrv.nl/?output=jpg&w=1600&q=88&url=",
   "https://images.weserv.nl/?output=jpg&w=1600&q=88&url="
+];
+/* avatares: sin ampliación y con más calidad */
+var AVPROX = [
+  "https://wsrv.nl/?output=jpg&w=720&q=92&we&url=",
+  "https://images.weserv.nl/?output=jpg&w=720&q=92&we&url="
 ];
 
 var DB = { avatarKey:"", avatarUrl:"", avatars:[], stories:[], posts:[], stats:{}, last:0, statsTs:0 };
@@ -296,13 +301,8 @@ function esBinario(buf, tipo){
   return (u[4]===102&&u[5]===116&&u[6]===121&&u[7]===112);
 }
 
-function bajar(url, tipo){
-  var lista = tipo === "img"
-    ? IMGPROX.map(function(p){ return p + encodeURIComponent(url); }).concat([url])
-    : [url,
-       "https://api.cors.lol/?url=" + encodeURIComponent(url),
-       "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(url),
-       "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)];
+function bajarCon(url, tipo, proxys){
+  var lista = (proxys || IMGPROX).map(function(p){ return p + encodeURIComponent(url); }).concat([url]);
   var i = 0;
   function paso(){
     if(i >= lista.length) return Promise.reject(new Error("archivo inaccesible"));
@@ -319,9 +319,31 @@ function bajar(url, tipo){
   return paso();
 }
 
-function prox(u){ return "https://wsrv.nl/?output=jpg&w=1080&q=85&url=" + encodeURIComponent(u); }
+function bajar(url, tipo){
+  if(tipo === "img") return bajarCon(url, "img", IMGPROX);
+  var lista = [url,
+    "https://api.cors.lol/?url=" + encodeURIComponent(url),
+    "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(url),
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)];
+  var i = 0;
+  function paso(){
+    if(i >= lista.length) return Promise.reject(new Error("archivo inaccesible"));
+    var u = lista[i++];
+    return conTimeout(fetch(u, { cache:"no-store" }), 45000)
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+      .then(function(b){
+        if(b.byteLength < 900) throw new Error("muy pequeño");
+        if(!esBinario(b, "video")) throw new Error("no es video");
+        return new Blob([b], { type: "video/mp4" });
+      })
+      .catch(function(){ return esperar(250).then(paso); });
+  }
+  return paso();
+}
 
-/* ---------- fotos de perfil ---------- */
+function prox(u){ return "https://wsrv.nl/?output=jpg&w=1080&q=85&url=" + encodeURIComponent(u); }
+function avProx(u){ return AVPROX[0] + encodeURIComponent(u); }
+
 function claveAvatar(u){
   var m = String(u).match(/avt-\d+\/([A-Za-z0-9]+)~/);
   if(m) return m[1];
@@ -332,7 +354,10 @@ function registrarAvatar(u){
   if(!u) return null;
   var c = claveAvatar(u);
   var ex = DB.avatars.filter(function(a){ return a.clave === c; })[0];
-  if(ex){ ex.url = u; return ex; }
+  if(ex){
+    if(ex.url !== u && !ex.ok) ex.url = u;
+    return ex;
+  }
   var a = { id: "a" + Date.now(), clave: c, url: u, tipo: "img",
             fecha: new Date().toISOString().slice(0,10) };
   DB.avatars.push(a);
@@ -352,12 +377,17 @@ function agregarPost(id, media, datos){
   return 1;
 }
 
+/* medium = 720 nativa; larger = 1080 ampliada, solo de respaldo */
 function aplicarPerfil(d){
   var u = d.user || {};
   if(u.nickname) $("#nm").textContent = u.nickname;
   if(u.signature) $("#bio").textContent = u.signature;
-  var av = u.avatarLarger || u.avatarMedium || u.avatarThumb;
-  if(av){ DB.avatarUrl = av; registrarAvatar(av); }
+  var av = u.avatarMedium || u.avatarLarger || u.avatarThumb;
+  if(av && av !== DB.avatarUrl){
+    DB.avatarUrl = av;
+    DB.avatarKey = "";
+    registrarAvatar(av);
+  }
   var s = d.stats || {};
   if(s.followingCount != null) DB.stats.following = s.followingCount;
   if(s.followerCount != null) DB.stats.followers = s.followerCount;
@@ -377,8 +407,8 @@ function procesarPosts(d){
       media.push({ url: v.play, tipo:"video", poster: v.origin_cover || v.cover || "" });
     }
     if(v.author && v.author.avatar){
-      DB.avatarUrl = v.author.avatar;
       registrarAvatar(v.author.avatar);
+      if(!DB.avatarUrl) DB.avatarUrl = v.author.avatar;
     }
     n += agregarPost(String(v.video_id), media, {
       texto: v.title || "", vistas: v.play_count || 0,
@@ -395,8 +425,8 @@ function procesarHistorias(d){
   var n = 0;
   vids.forEach(function(v){
     if(v.author && v.author.avatar){
-      DB.avatarUrl = v.author.avatar;
       registrarAvatar(v.author.avatar);
+      if(!DB.avatarUrl) DB.avatarUrl = v.author.avatar;
     }
     var id = "s" + v.video_id;
     if(DB.stories.some(function(x){ return x.id === id; })) return;
@@ -438,7 +468,8 @@ function guardar(){
       return Promise.resolve();
     }
     var j = jobs[i++];
-    return bajar(j.m.url, j.m.tipo).then(function(blob){
+    var p = j.m.tipo === "img" ? bajarCon(j.m.url, "img", AVPROX.concat(IMGPROX)) : bajar(j.m.url, "video");
+    return p.then(function(blob){
       return IDB.put(j.k, blob).then(function(){
         j.m.key = j.k; j.m.ok = true; ok++;
         urls[j.k] = URL.createObjectURL(blob);
@@ -455,7 +486,7 @@ function avatar(){
   if(DB.avatarKey && urls[DB.avatarKey]) return Promise.resolve(urls[DB.avatarKey]);
   if(!DB.avatarUrl) return Promise.resolve("");
   var ent = registrarAvatar(DB.avatarUrl);
-  return bajar(DB.avatarUrl, "img").then(function(b){
+  return bajarCon(DB.avatarUrl, "img", AVPROX).then(function(b){
     return IDB.put("avatar", b).then(function(){
       DB.avatarKey = "avatar";
       urls["avatar"] = URL.createObjectURL(b);
@@ -481,7 +512,7 @@ function pintar(){
       av.innerHTML = '<img alt="">'; av.firstChild.src = urls[DB.avatarKey];
     } else if(DB.avatarUrl){
       av.innerHTML = '<img alt="">';
-      av.firstChild.src = prox(DB.avatarUrl);
+      av.firstChild.src = avProx(DB.avatarUrl);
     } else {
       av.innerHTML = '<div class="fb">E</div>';
     }
@@ -558,8 +589,8 @@ function pintar(){
         var im3 = new Image(); im3.src = urls[a.key]; d.appendChild(im3);
       } else if(a.url){
         var im4 = new Image();
-        im4.onerror = function(){ this.src = prox(a.url); };
-        im4.src = prox(a.url);
+        im4.onerror = function(){ this.src = avProx(a.url); };
+        im4.src = avProx(a.url);
         d.appendChild(im4);
       } else d.innerHTML = '<div class="fb">🖼</div>';
       var sm2 = document.createElement("small"); sm2.textContent = a.fecha || ""; d.appendChild(sm2);
@@ -579,7 +610,7 @@ function pintaMedia(){
     el.controls = true; el.autoplay = true; el.playsInline = true;
     if(m.poster) el.poster = prox(m.poster);
   } else {
-    el.onerror = function(){ if(m.url && !this.dataset.r){ this.dataset.r = 1; this.src = prox(m.url); } };
+    el.onerror = function(){ if(m.url && !this.dataset.r){ this.dataset.r = 1; this.src = avProx(m.url); } };
   }
   b.appendChild(el);
   if(cur.list.length > 1){
@@ -781,6 +812,21 @@ load();
 if(DB.posts.some(function(p){ return p.id.charAt(0) === "t"; })){
   DB.posts = DB.posts.filter(function(p){ return p.id.charAt(0) !== "t"; });
 }
+/* migración: pasar las 1080 ampliadas a la 720 nativa */
+(function migrarAvatares(){
+  var cambio = false;
+  if(DB.avatarUrl && DB.avatarUrl.indexOf(":1080:1080") > -1){
+    DB.avatarUrl = DB.avatarUrl.replace(":1080:1080", ":720:720");
+    DB.avatarKey = ""; cambio = true;
+  }
+  DB.avatars.forEach(function(a){
+    if(a.url && a.url.indexOf(":1080:1080") > -1){
+      a.url = a.url.replace(":1080:1080", ":720:720");
+      a.key = ""; a.ok = false; cambio = true;
+    }
+  });
+  if(cambio) save();
+})();
 if(DB.avatarUrl && !DB.avatars.length) registrarAvatar(DB.avatarUrl);
 pintar();
 (async function(){
@@ -802,10 +848,10 @@ $("#sync").onclick = function(){ var b = this; b.textContent = "Actualizando…"
 $("#retry").onclick = function(){ guardar().then(pintar); };
 $("#addBtn").onclick = agregarEnlace;
 $("#diag").onclick = function(){
-  log("== diagnóstico v10 ==");
+  log("== diagnóstico v11 ==");
   log("posts: " + DB.posts.length + " · avatares: " + DB.avatars.length);
+  log("avatar actual: " + (DB.avatarUrl || "ninguno").slice(-60));
   log("contadores: " + JSON.stringify(DB.stats));
-  log("guardados: " + $("#c3").textContent);
   var u = "https://tikwm.com/api/user/info?unique_id=" + USER;
   fetch(u, {cache:"no-store", referrerPolicy:"no-referrer"}).then(function(r){
     return r.text().then(function(t){
