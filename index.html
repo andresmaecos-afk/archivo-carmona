@@ -80,7 +80,7 @@ h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;padding:22px 0 1
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><span class="dot"></span><b>ARCHIVO PERMANENTE</b><span class="ver">v5</span></div>
+  <div class="top"><span class="dot"></span><b>ARCHIVO PERMANENTE</b><span class="ver">v6</span></div>
   <div id="log"></div>
 
   <div class="hd">
@@ -104,7 +104,7 @@ h2{font-size:14px;letter-spacing:1.2px;text-transform:uppercase;padding:22px 0 1
     <button class="btn gh" id="diag">Diagnóstico</button>
   </div>
   <div class="add">
-    <input id="link" placeholder="Pega un enlace de TikTok y dale +">
+    <input id="link" placeholder="Pega enlace de video, foto o historia y dale +">
     <button class="btn" id="addBtn">+</button>
   </div>
   <div class="chips">
@@ -157,17 +157,19 @@ function log(m, cls){
   l.classList.add("show");
   l.innerHTML += '<div class="' + (cls||"") + '">' + String(m).replace(/</g,"&lt;") + "</div>";
   l.scrollTop = l.scrollHeight;
-  if(++LOGN > 140) l.innerHTML = "";
+  if(++LOGN > 160) l.innerHTML = "";
 }
 window.onerror = function(m, s, l){ log("ERROR línea " + l + ": " + m, "e"); };
 
 var USER = "dlg_carmona5";
-var KEY  = "carmona_v5";
-var PROX = [
-  "https://api.allorigins.win/raw?url=",
-  "https://api.codetabs.com/v1/proxy?quest=",
-  "https://corsproxy.io/?",
-  "https://r.jina.ai/"
+var KEY  = "carmona_v6";
+
+/* lectores de página: el último con cabecera de HTML crudo */
+var PAGEPROX = [
+  { p:"https://api.allorigins.win/raw?url=", enc:true },
+  { p:"https://api.codetabs.com/v1/proxy?quest=", enc:true },
+  { p:"https://corsproxy.io/?", enc:true },
+  { p:"https://r.jina.ai/", enc:false }
 ];
 var IMGPROX = [
   "https://wsrv.nl/?output=jpg&w=1440&q=88&url=",
@@ -218,20 +220,25 @@ function load(){
   catch(e){ log("almacén: " + e.message, "e"); }
 }
 function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(DB)); }
-  catch(e){ log("almacén lleno", "e"); }
+  try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ log("almacén lleno", "e"); }
 }
 
-function fetchText(url){
+/* pide una página: el último lector va con HTML crudo forzado */
+function pedirPagina(url){
   var i = 0;
   function step(){
-    if(i >= PROX.length) return Promise.reject(new Error("ningún lector respondió"));
-    var base = PROX[i++];
-    var full = base.indexOf("r.jina.ai") > -1 ? base + url : base + encodeURIComponent(url);
-    log("· lector " + i + "/" + PROX.length);
-    return fetch(full, { cache:"no-store" })
+    if(i >= PAGEPROX.length) return Promise.reject(new Error("ningún lector respondió"));
+    var L = PAGEPROX[i++];
+    var full = L.enc ? L.p + encodeURIComponent(url) : L.p + url;
+    var opts = { cache:"no-store" };
+    if(!L.enc) opts.headers = { "x-respond-with": "html", "x-no-cache": "true" };
+    log("· lector " + i + "/" + PAGEPROX.length);
+    return fetch(full, opts)
       .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
-      .then(function(t){ if(!t || t.length < 1500) throw new Error("respuesta corta"); return t; })
+      .then(function(t){
+        if(!t || t.length < 1200) throw new Error("respuesta corta");
+        return t;
+      })
       .catch(function(e){ log("  falló: " + e.message, "e"); return step(); });
   }
   return step();
@@ -270,7 +277,7 @@ function bajar(url, tipo){
 
 function walk(n, fn, d){
   d = d || 0;
-  if(!n || typeof n !== "object" || d > 22) return;
+  if(!n || typeof n !== "object" || d > 24) return;
   if(Array.isArray(n)){ for(var i=0;i<n.length;i++) walk(n[i], fn, d+1); return; }
   fn(n);
   for(var k in n){ if(Object.prototype.hasOwnProperty.call(n,k)) walk(n[k], fn, d+1); }
@@ -289,7 +296,9 @@ function u1(o){
   if(o.UrlList && o.UrlList.length) return o.UrlList[0];
   return "";
 }
+function limpiar(u){ return (u || "").replace(/\\u002F/g, "/").replace(/\\\//g, "/").replace(/&amp;/g, "&"); }
 
+/* ---------- extracción por JSON ---------- */
 function procesar(data){
   var user = null, items = [];
   walk(data, function(n){
@@ -308,7 +317,6 @@ function procesar(data){
     if(st.followerCount) DB.stats.followers = st.followerCount;
     if(st.followingCount) DB.stats.following = st.followingCount;
     if(st.heartCount) DB.stats.likes = st.heartCount;
-    if(user.secUid) DB.secUid = user.secUid;
   }
 
   var n = 0;
@@ -336,6 +344,50 @@ function procesar(data){
     n++;
   });
   log("elementos: " + items.length + ", nuevos: " + n, "g");
+  return n;
+}
+
+/* ---------- extracción por texto: agrupa por publicación ---------- */
+function procesarTexto(txt){
+  var limpio = txt.replace(/\\u002F/g, "/");
+  var re = /(?:photo|video)\/(\d{15,25})/g, m, ids = [], visto = {};
+  while((m = re.exec(limpio))){ if(!visto[m[1]]){ visto[m[1]] = 1; ids.push(m[1]); } }
+
+  var todas = (limpio.match(/https:\/\/[^\s)"'\]]+\.(?:jpe?g|webp|heic)[^\s)"'\]]*/g) || [])
+              .map(limpiar).filter(function(u){ return u.indexOf("avatar") < 0; });
+  var vids = (limpio.match(/https:\/\/[^\s)"'\]]+\.mp4[^\s)"'\]]*/g) || []).map(limpiar);
+  var unicas = [];
+  todas.forEach(function(u){ if(unicas.indexOf(u) < 0) unicas.push(u); });
+
+  log("texto: " + ids.length + " ids, " + unicas.length + " imágenes, " + vids.length + " videos");
+
+  var n = 0;
+  if(ids.length){
+    ids.forEach(function(id, i){
+      if(DB.posts.some(function(p){ return p.id === id; })) return;
+      var media = [];
+      var imgs = i === 0 ? unicas : [];
+      if(i > 0 && unicas[i]) imgs = [unicas[i]];
+      if(i === 0 && vids.length) imgs = vids.map(function(v){ return { u:v, t:"video" }; });
+      var listo = imgs.map(function(x){ return typeof x === "string" ? { url:x, tipo:"img" } : { url:x.u, tipo:x.t }; });
+      if(!listo.length && unicas[i]) listo = [{ url:unicas[i], tipo:"img" }];
+      if(!listo.length) return;
+      DB.posts.push({ id:id, texto:"", vistas:0, likes:0, fecha:"", media:listo, tipo:listo[0].tipo });
+      n++;
+    });
+  } else {
+    unicas.forEach(function(u){
+      var id = "t" + u.slice(-18);
+      if(DB.posts.some(function(p){ return p.id === id; })) return;
+      DB.posts.push({ id:id, texto:"", vistas:0, likes:0, fecha:"", media:[{ url:u, tipo:"img" }], tipo:"img" });
+      n++;
+    });
+  }
+  if(!DB.avatarUrl){
+    var av = limpio.match(/!\[[^\]]*\]\((https:\/\/[^)]*tiktokcdn[^)]*)\)/);
+    if(av) DB.avatarUrl = av[1];
+  }
+  log("texto: nuevos " + n, n ? "g" : "e");
   return n;
 }
 
@@ -524,7 +576,7 @@ function bajarSeleccion(){
   })();
 }
 
-/* agrega una publicación pegando su enlace */
+/* ---------- agregar por enlace: video, foto o historia ---------- */
 function agregarEnlace(){
   var v = ($("#link").value || "").trim();
   var m = v.match(/tiktok\.com\/@[^/]+\/(?:video|photo)\/(\d+)/);
@@ -532,46 +584,47 @@ function agregarEnlace(){
   var id = m[1];
   if(DB.posts.some(function(p){ return p.id === id; })){ log("ya está archivada", "e"); return; }
   log("consultando " + id + "…");
+
   var api = "https://www.tiktok.com/oembed?url=" + encodeURIComponent(v);
+  var portada = "";
   fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(api), {cache:"no-store"})
     .then(function(r){ return r.json(); })
-    .then(function(j){
-      var media = [];
-      if(j.thumbnail_url) media.push({ url: j.thumbnail_url, tipo:"img" });
-      DB.posts.push({ id:id, texto:j.title || "", vistas:0, likes:0, fecha:"",
-                      media:media, tipo:"img", enlace:v });
+    .then(function(j){ portada = j.thumbnail_url || ""; })
+    .catch(function(){})
+    .then(function(){
+      log("leyendo publicación…");
+      return pedirPagina(v);
+    })
+    .then(function(txt){
+      var limpio = txt.replace(/\\u002F/g, "/");
+      var imgs = (limpio.match(/https:\/\/[^\s)"'\]]+\.(?:jpe?g|webp)[^\s)"'\]]*/g) || [])
+                 .map(limpiar)
+                 .filter(function(u){ return u.indexOf("avatar") < 0 && u.indexOf("tiktokcdn") > -1; });
+      var unicas = [];
+      imgs.forEach(function(u){ if(unicas.indexOf(u) < 0) unicas.push(u); });
+      var media = unicas.map(function(u){ return { url:u, tipo:"img" }; });
+      if(!media.length && portada) media = [{ url:portada, tipo:"img" }];
+      if(!media.length){ log("sin imágenes en esa página", "e"); return; }
+      var esHist = /\/story\//.test(v);
+      var obj = { id:id, texto:"", vistas:0, likes:0, fecha:"", media:media, tipo:"img", enlace:v };
+      if(esHist) DB.stories.push(obj); else DB.posts.push(obj);
       save(); pintar();
-      log("agregada: " + id, "g");
+      log("agregada con " + media.length + " imagen(es)", "g");
       $("#link").value = "";
       return guardar();
     })
-    .catch(function(e){ log("no se pudo leer: " + e.message, "e"); });
+    .catch(function(e){ log("no se pudo: " + e.message, "e"); });
 }
 
 function sync(){
   if(busy) return Promise.resolve();
   busy = true;
   log("— sincronizando —");
-  return fetchText("https://www.tiktok.com/@" + USER + "/")
+  return pedirPagina("https://www.tiktok.com/@" + USER + "/")
     .then(function(txt){
       var data = sacarJSON(txt);
-      if(!data){
-        log("sin JSON; modo texto", "e");
-        var vids = txt.match(/https:\/\/[^\s")]+\.mp4[^\s")]*/g) || [];
-        var imgs = (txt.match(/https:\/\/[^\s")]+\.(?:jpe?g|webp)[^\s")]*/g) || [])
-                    .filter(function(u){ return u.indexOf("avatar") < 0; });
-        var lista = vids.map(function(u){ return {url:u, tipo:"video"}; })
-                   .concat(imgs.map(function(u){ return {url:u, tipo:"img"}; }));
-        lista.forEach(function(m){
-          var id = "t" + m.url.slice(-20);
-          if(DB.posts.some(function(p){ return p.id === id; })) return;
-          DB.posts.push({ id:id, texto:"", vistas:0, likes:0, fecha:"", media:[m], tipo:m.tipo });
-        });
-        var av = txt.match(/!\[[^\]]*\]\((https:\/\/[^)]*tiktokcdn[^)]*)\)/);
-        if(av && !DB.avatarUrl) DB.avatarUrl = av[1];
-      } else {
-        procesar(data);
-      }
+      if(data){ procesar(data); }
+      else { log("sin JSON; modo texto", "e"); procesarTexto(txt); }
       save(); pintar();
       return avatar().then(function(){ pintar(); }).then(guardar);
     })
@@ -583,7 +636,7 @@ load();
 pintar();
 (async function(){
   var ks = [];
-  DB.posts.forEach(function(p){ (p.media||[]).forEach(function(m){ if(m.key) ks.push(m.key); }); });
+  DB.posts.concat(DB.stories).forEach(function(p){ (p.media||[]).forEach(function(m){ if(m.key) ks.push(m.key); }); });
   for(var i=0;i<ks.length;i++){
     try{ var b = await IDB.get(ks[i]); if(b) urls[ks[i]] = URL.createObjectURL(b); }catch(e){}
   }
@@ -599,21 +652,19 @@ $("#sync").onclick = function(){ var b = this; b.textContent = "Actualizando…"
 $("#retry").onclick = function(){ guardar().then(pintar); };
 $("#addBtn").onclick = agregarEnlace;
 $("#diag").onclick = function(){
-  log("== diagnóstico v5 ==");
+  log("== diagnóstico v6 ==");
   log("posts: " + DB.posts.length + " · " + $("#c3").textContent);
-  var p = pendientes();
-  log("pendientes: " + p.length);
-  if(p.length) log("1er enlace: " + p[0].m.url.slice(0, 80) + "…");
-  PROX.forEach(function(base, i){
-    var u = base.indexOf("r.jina.ai") > -1 ? base + "https://www.tiktok.com/@" + USER + "/" : base + encodeURIComponent("https://www.tiktok.com/@" + USER + "/");
-    fetch(u, {cache:"no-store"}).then(function(r){
-      return r.text().then(function(t){ log("lector " + (i+1) + ": HTTP " + r.status + ", " + t.length + " chars", r.ok ? "g" : "e"); });
+  log("pendientes: " + pendientes().length);
+  PAGEPROX.forEach(function(L, i){
+    var u = L.enc ? L.p + encodeURIComponent("https://www.tiktok.com/@" + USER + "/") : L.p + "https://www.tiktok.com/@" + USER + "/";
+    var o = L.enc ? {cache:"no-store"} : {cache:"no-store", headers:{"x-respond-with":"html"}};
+    fetch(u, o).then(function(r){
+      return r.text().then(function(t){
+        var js = /__UNIVERSAL_DATA|SIGI_STATE/.test(t);
+        log("lector " + (i+1) + ": " + r.status + ", " + t.length + " chars" + (js ? " ✓JSON" : " sin json"), js ? "g" : "e");
+      });
     }).catch(function(e){ log("lector " + (i+1) + ": " + e.message, "e"); });
   });
-  log("probando imagen…");
-  fetch("https://wsrv.nl/?output=jpg&w=400&url=" + encodeURIComponent("https://sf16-scmcdn.ucloud.com/favicon.ico"), {cache:"no-store"})
-    .then(function(r){ log("wsrv: HTTP " + r.status, r.ok ? "g" : "e"); })
-    .catch(function(e){ log("wsrv: " + e.message, "e"); });
 };
 $("#dlmode").onclick = function(){
   document.body.classList.toggle("dlmode");
