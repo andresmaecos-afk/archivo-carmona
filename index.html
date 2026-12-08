@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es" data-host-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07070b">
+<title>Archivo · @dlg_carmona5</title>
+<style>
+  :root{
+    --host-bg:#07070b;--host-fg:#f3f3f6;--host-fg-muted:#9a9aa6;--host-card:#101018;
+    --host-card-fg:#f3f3f6;--host-input:#15151f;--host-muted:#1b1b26;--host-border:#26262f;
+    --host-border-hover:#3d3d4a;--host-secondary:#1c1c27;--host-secondary-fg:#e8e8ee;
+    --host-primary:#FE2C55;--host-success:#16a34a;--host-error:#ef4444;
+  }
+  *{box-sizing:border-box}
+  html,body{background:var(--host-bg)}
+  body{margin:0;color:var(--host-fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{width:100%;max-width:760px;margin:0 auto;padding:18px 16px 40px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--host-border);border-radius:12px;background:var(--host-card);margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .dot{width:7px;height:7px;border-radius:50%;background:#25F4EE;flex:none;box-shadow:0 0 0 3px rgba(37,244,238,.18)}
+  .brand b{font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand span{font-size:11px;color:var(--host-fg-muted);white-space:nowrap}
+  .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--host-border);background:var(--host-secondary);color:var(--host-secondary-fg);padding:7px 11px;border-radius:9px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:.15s;text-decoration:none}
+  .btn:hover{border-color:var(--host-border-hover);transform:translateY(-1px)}
+  .btn.primary{background:#FE2C55;color:#fff;border-color:#FE2C55}
+  .btn.primary:hover{background:#e02149;border-color:#e02149}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.5;cursor:progress}
+  .btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  .hero{display:flex;gap:16px;align-items:center;padding:0 2px 16px;border-bottom:1px solid var(--host-border);margin-bottom:4px}
+  .ringwrap{position:relative;flex:none;padding:3px;border-radius:50%;background:conic-gradient(from 200deg,#25F4EE,#FE2C55,#25F4EE)}
+  .avatar{width:78px;height:78px;border-radius:50%;object-fit:cover;display:block;border:3px solid var(--host-card);background:var(--host-muted)}
+  .hname{font-size:19px;font-weight:500;letter-spacing:.2px;line-height:1.2}
+  .handle{font-size:13px;color:var(--host-fg-muted);margin-top:1px}
+  .bio{font-size:12px;color:var(--host-fg-muted);margin-top:6px}
+  .stats{display:flex;gap:18px;margin-top:9px}
+  .stat b{display:block;font-size:15px;font-weight:500}
+  .stat span{font-size:10px;color:var(--host-fg-muted);letter-spacing:.3px}
+  .heroacts{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+
+  .ribbon{display:flex;flex-wrap:wrap;gap:6px;padding:11px 0 13px}
+  .chip{font-size:10.5px;padding:4px 8px;border-radius:99px;border:1px solid var(--host-border);color:var(--host-fg-muted);display:inline-flex;align-items:center;gap:5px}
+  .chip b{color:var(--host-fg);font-weight:500}
+  .chip.live{border-color:rgba(254,44,85,.45);color:#FE2C55}
+  .chip.live .dot{background:#FE2C55;box-shadow:0 0 0 3px rgba(254,44,85,.16)}
+
+  .shead{display:flex;align-items:baseline;gap:8px;margin:16px 0 10px}
+  .shead h3{font-size:12px;font-weight:500;letter-spacing:.9px;text-transform:uppercase;margin:0}
+  .shead .n{font-size:11px;color:var(--host-fg-muted)}
+  .shead .spacer{flex:1}
+  .seg{display:flex;border:1px solid var(--host-border);border-radius:8px;overflow:hidden}
+  .seg button{font-size:11px;padding:4px 9px;border:0;background:transparent;color:var(--host-fg-muted);cursor:pointer;font-family:inherit}
+  .seg button.on{background:var(--host-muted);color:var(--host-fg)}
+
+  .rail{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin}
+  .rail::-webkit-scrollbar{height:5px}
+  .rail::-webkit-scrollbar-thumb{background:var(--host-border);border-radius:9px}
+  .stile{width:88px;flex:none;cursor:pointer;background:none;border:0;padding:0;font-family:inherit;text-align:left}
+  .stile .ph{position:relative;aspect-ratio:3/4;border-radius:11px;overflow:hidden;border:1px solid var(--host-border);background:var(--host-muted)}
+  .stile .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:.3s}
+  .stile:hover .ph img{transform:scale(1.06)}
+  .stile .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.55))}
+  .stile .tag{position:absolute;left:6px;bottom:6px;z-index:2;font-size:9.5px;color:#fff;background:rgba(0,0,0,.5);padding:2px 5px;border-radius:5px;backdrop-filter:blur(4px)}
+  .stile.seen .ph{opacity:.62;border-color:transparent}
+  .stile .lbl{font-size:10px;color:var(--host-fg-muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stile.unseen .ph{box-shadow:0 0 0 2px #FE2C55}
+  .empty{border:1px dashed var(--host-border);border-radius:11px;padding:16px;font-size:12px;color:var(--host-fg-muted);text-align:center}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .card{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--host-border);cursor:pointer;background:var(--host-muted);aspect-ratio:3/4}
+  .card img{width:100%;height:100%;object-fit:cover;display:block;transition:.35s}
+  .card:hover img{transform:scale(1.05)}
+  .card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 35%,transparent 45%,rgba(0,0,0,.72))}
+  .card .top{position:absolute;top:6px;left:6px;right:6px;z-index:2;display:flex;gap:4px;align-items:center}
+  .badge{font-size:9px;color:#fff;background:rgba(0,0,0,.55);padding:2px 5px;border-radius:5px;display:inline-flex;gap:3px;align-items:center;backdrop-filter:blur(4px)}
+  .badge svg{width:9px;height:9px;stroke:#fff;fill:none;stroke-width:2}
+  .card .bot{position:absolute;bottom:0;left:0;right:0;z-index:2;padding:7px 7px 8px;color:#fff}
+  .card .bot p{margin:0;font-size:10.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  .card .bot .m{display:flex;gap:9px;font-size:9.5px;opacity:.85;margin-top:4px}
+  .card .bot .m span{display:inline-flex;gap:3px;align-items:center}
+  .card .bot .m svg{width:9px;height:9px;stroke:#fff;fill:none;stroke-width:2}
+  .card .sel{position:absolute;top:6px;right:6px;z-index:3;width:18px;height:18px;border-radius:6px;border:1.5px solid rgba(255,255,255,.85);background:rgba(0,0,0,.35);display:none;place-items:center;backdrop-filter:blur(3px)}
+  .card .sel svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:3}
+  .dlmode .card .sel{display:grid}
+  .card.picked .sel{background:#FE2C55;border-color:#FE2C55}
+  .card.picked{outline:2px solid #FE2C55;outline-offset:-2px}
+
+  .viewer{border:1px solid var(--host-border);border-radius:14px;background:var(--host-card);overflow:hidden}
+  .vbar{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--host-border)}
+  .vbar .t{font-size:11px;color:var(--host-fg-muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .iconbtn{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--host-border);background:var(--host-secondary);color:var(--host-secondary-fg);cursor:pointer;flex:none;padding:0}
+  .iconbtn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+  .stage{position:relative;background:#07070b;display:grid;place-items:center;min-height:320px}
+  .stage img,.stage video{max-width:100%;max-height:66vh;display:block;object-fit:contain}
+  .prog{position:absolute;top:6px;left:6px;right:6px;display:flex;gap:3px;z-index:5}
+  .prog i{flex:1;height:2.5px;border-radius:9px;background:rgba(255,255,255,.28);overflow:hidden}
+  .prog i b{display:block;height:100%;width:0;background:#fff;transition:width .12s linear}
+  .nav{position:absolute;top:0;bottom:0;width:42%;z-index:4;border:0;background:transparent;cursor:pointer;padding:0}
+  .nav.l{left:0}.nav.r{right:0}
+  .arw{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px)}
+  .arw svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .arw.l{left:8px}.arw.r{right:8px}
+  .vfoot{padding:10px 12px;border-top:1px solid var(--host-border)}
+  .vfoot p{margin:0 0 8px;font-size:12.5px;line-height:1.45;word-break:break-word}
+  .vmeta{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--host-fg-muted);align-items:center}
+  .vmeta b{color:var(--host-fg);font-weight:500}
+  .dots{display:flex;gap:5px;justify-content:center;padding:8px}
+  .dots i{width:5px;height:5px;border-radius:50%;background:var(--host-border);cursor:pointer}
+  .dots i.on{background:#FE2C55;width:14px;border-radius:9px}
+
+  .panel{border:1px solid var(--host-border);border-radius:12px;background:var(--host-card);padding:13px;margin-top:16px}
+  .row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--host-border)}
+  .row:last-child{border-bottom:0;padding-bottom:0}
+  .row .lab{flex:1;min-width:0}
+  .row .lab b{display:block;font-size:12.5px;font-weight:500}
+  .row .lab span{display:block;font-size:11px;color:var(--host-fg-muted);margin-top:1px}
+  .sw{width:38px;height:21px;border-radius:99px;border:1px solid var(--host-border);background:var(--host-muted);position:relative;cursor:pointer;flex:none;padding:0}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--host-fg);transition:.18s}
+  .sw.on{background:#FE2C55;border-color:#FE2C55}
+  .sw.on::after{left:19px;background:#fff}
+  .status{font-size:11px;color:var(--host-fg-muted);margin-top:10px;line-height:1.6}
+  .status b{color:var(--host-fg);font-weight:500}
+  .foot{font-size:10.5px;color:var(--host-fg-muted);text-align:center;padding:16px 0 6px;line-height:1.7}
+  .foot a{color:var(--host-fg);text-decoration:none;border-bottom:1px solid var(--host-border)}
+
+  .toast{position:sticky;top:8px;z-index:20;margin-bottom:10px;display:none}
+  .toast.on{display:block}
+  .toast div{background:#FE2C55;color:#fff;font-size:12px;font-weight:500;padding:8px 12px;border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .toast div.ok{background:#16a34a}
+  .hidden{display:none !important}
+  .search{width:100%;padding:7px 10px;border-radius:9px;border:1px solid var(--host-border);background:var(--host-input);color:var(--host-fg);font-size:12px;font-family:inherit;margin-bottom:10px}
+  .search:focus{outline:none;border-color:var(--host-border-hover)}
+
+  .dlbar{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid #FE2C55;border-radius:10px;background:rgba(254,44,85,.07);margin-bottom:10px;flex-wrap:wrap}
+  .dlbar span{font-size:11.5px;flex:1;min-width:120px}
+  .dlbar b{font-weight:500}
+  .bar{height:4px;border-radius:9px;background:var(--host-muted);overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;width:0;background:#FE2C55;transition:width .2s}
+
+  @media (max-width:480px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .avatar{width:66px;height:66px}
+    .hname{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toast" id="toast"><div id="toastTxt"></div></div>
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div><b>Archivo dlg_carmona5</b><br><span id="lastSync">iniciando…</span></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn primary" id="btnSync"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Actualizar</button>
+  </div>
+
+  <div id="viewer" class="hidden"></div>
+
+  <div id="main">
+    <div class="hero">
+      <div class="ringwrap"><img class="avatar" id="av" alt="Foto de perfil de Estrella"></div>
+      <div style="min-width:0">
+        <div class="hname" id="hname">Estrella</div>
+        <div class="handle">@dlg_carmona5</div>
+        <div class="bio" id="bio">⭐ig:hi_sarahi00</div>
+        <div class="stats">
+          <div class="stat"><b id="sFollow">—</b><span>siguiendo</span></div>
+          <div class="stat"><b id="sFoll">—</b><span>seguidores</span></div>
+          <div class="stat"><b id="sLikes">—</b><span>likes</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="heroacts">
+      <a class="btn" href="https://www.tiktok.com/@dlg_carmona5" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>Ver en TikTok</a>
+      <button class="btn ghost" id="btnDlMode"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>Modo descarga</button>
+      <button class="btn ghost" id="btnExport"><svg viewBox="0 0 24 24"><path d="M4 4h11l5 5v11H4z"/><path d="M9 13h6M12 10v6"/></svg>Exportar archivo</button>
+      <button class="btn ghost" id="btnImport"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M4 21h16"/></svg>Importar</button>
+      <input type="file" id="fileIn" accept="application/json" class="hidden">
+    </div>
+
+    <div class="ribbon">
+      <span class="chip live"><span class="dot"></span>archivo permanente</span>
+      <span class="chip"><b id="cStories">0</b> historias</span>
+      <span class="chip"><b id="cPosts">0</b> publicaciones</span>
+      <span class="chip">carga con respaldo</span>
+    </div>
+
+    <div id="dlbar" class="dlbar hidden">
+      <span><b id="dlCount">0</b> seleccionadas · toca las tarjetas para elegir</span>
+      <button class="btn primary" id="btnDlSel">Descargar</button>
+      <button class="btn ghost" id="btnDlAll">Todo</button>
+      <button class="btn ghost" id="btnDlExit">Salir</button>
+      <div class="bar" style="flex-basis:100%"><i id="dlProg"></i></div>
+    </div>
+
+    <div class="shead"><h3>Historias</h3><span class="n" id="stN"></span><div class="spacer"></div><span class="n" id="stHint"></span></div>
+    <div class="rail" id="rail"></div>
+
+    <div class="shead"><h3>Publicaciones</h3><span class="n" id="poN"></span><div class="spacer"></div>
+      <div class="seg"><button class="on" data-sort="new">recientes</button><button data-sort="top">populares</button></div>
+    </div>
+    <input class="search" id="q" placeholder="Buscar en el texto de las publicaciones…">
+    <div class="grid" id="grid"></div>
+
+    <div class="panel">
+      <div class="row"><div class="lab"><b>Actualización automática</b><span>Cada 10 min revisa si hay algo nuevo y lo agrega</span></div><button class="sw on" id="swAuto" aria-label="Alternar actualización automática"></button></div>
+      <div class="row"><div class="lab"><b>Guardar historias vistas</b><span>Se archivan aunque expiren en TikTok</span></div><button class="sw on" id="swStories" aria-label="Alternar guardado de historias"></button></div>
+      <div class="row"><div class="lab"><b>Borrar todo el archivo</b><span>Elimina el archivo local de este navegador</span></div><button class="btn ghost" id="btnReset">Borrar</button></div>
+      <div class="status" id="status">Listo.</div>
+    </div>
+
+    <div class="foot">Archivo no oficial de <a href="https://www.tiktok.com/@dlg_carmona5" target="_blank" rel="noopener">@dlg_carmona5</a> · contenido propiedad de su autora<br>Si algo se ve gris, pulsa Actualizar: refresca los enlaces firmados.</div>
+  </div>
+</div>
+<script>
+(() => {
+  const KEY = 'dlg_archive_v3';
+  const API = 'https://tikwm.com/api';
+  const USER = 'dlg_carmona5';
+  const T0 = 1796703837;
+
+  const SEED = {
+    profile: {
+      nickname: '𝓔𝓼𝓽𝓻𝓮𝓵𝓵𝓪', handle: USER,
+      avatar: 'https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/f9874beed9edc305c0c7c9e04f358e49~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=3e3395d6&x-expires=1796882400&x-signature=gnKIx3H6ej3D5mf2J%2FLlVNIME6U%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast8',
+      signature: '⭐ig:hi_sarahi00', followers: 1355, following: 92, likes: 5192
+    },
+    stories: [{
+      id: '7716745620685327668', type: 'video',
+      cover: 'https://p19-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/oAucrFBRcDrYFCENxgnFAhpZQfHG9fBEgnQY2B~tplv-tiktokx-cropcenter-q:300:400:q70.jpeg?dr=8596&refresh_token=v3_9b77d1bd&x-expires=1796796000&x-signature=9X7rHzwfyn53SzYlUrsiiSOzG4Y%3D&t=bacd0480&ps=933b5bde&shp=d05b14bd&shcp=1d1a97fc&idc=useast5&biz_tag=tt_video&s=AWEME_DETAIL&sc=cover',
+      play: 'https://v16m-perf.tiktokcdn-us.com/76d5f42eb15873b5c5f46afd3efb2169/6b17f1c8/video/tos/useast8/tos-useast8-ve-0068c799-tx2/okJgijYGAeNE2rcrRauBBMhp1EETIIFXT0lFfD/?a=0&bti=OUBzOTg7QGo6OjZAL3AjLTAzYCMxNDNg&&bt=387&ft=aeK-iqT0m0LPD12DhQAS3wUSY7O7MeF~O5&mime_type=video_mp4&rc=ZDhkODg3NTZmZWU7OTU7O0BpMzY3O285cmtwZjMzODczNEA2YTUzLy82NmExLzMtMGJgYSNrbWhzMmRrM19hLS1kMWBzcw%3D%3D&vvpl=1&l=20261208060205E1D5C1AA1CB6332179BB&btag=e000b0000',
+      duration: 11, music: 'original sound - onedivsjus_', views: 71, likes: 23, comments: 0,
+      createTime: 1796694862, seen: false
+    }],
+    posts: [
+      { id: '7716784160035212551', type: 'photo',
+        images: ['https://p16-common-sign.tiktokcdn-us.com/tos-alisg-i-photomode-sg/8d82a1a67c4142ea89bcc6076d28c1a1~tplv-photomode-image.jpeg?dr=9616&x-expires=1796882400&x-signature=%2Fsq67xhk0NWLRJftnXQG16wqcCA%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1'],
+        cover: 'https://p16-common-sign.tiktokcdn-us.com/tos-alisg-i-photomode-sg/8d82a1a67c4142ea89bcc6076d28c1a1~tplv-photomode-image.jpeg?dr=9616&x-expires=1796882400&x-signature=%2Fsq67xhk0NWLRJftnXQG16wqcCA%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1',
+        title: '#tiktok #Viral #parati', music: 'original sound - olv_alejandro',
+        musicUrl: 'https://v19-ies-music.tiktokcdn-us.com/58a65e89d687cbb5ecbf031101d79716/6b20d7ef/video/tos/alisg/tos-alisg-v-27dcd7/ooVVgk59eCEIxEFTiDnM1GaDq3ovAWfDj4zDEf/?a=583965&mime_type=audio_mpeg&vvpl=1&l=202612080601557FB8EA798EACBC4FC86F&btag=e000b8000',
+        views: 11, likes: 8, comments: 2, shares: 2, createTime: T0 },
+      { id: '7670890054448975112', type: 'photo',
+        images: [
+          'https://p16-common-sign.tiktokcdn-us.com/tos-alisg-i-photomode-sg/fc88344d3d194bb3be775aceb5ee21f7~tplv-photomode-image.jpeg?dr=9616&x-expires=1796882400&x-signature=v0%2BBLA%2BRhb1pYYTpbOASt9d012E%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1',
+          'https://p16-common-sign.tiktokcdn-us.com/tos-alisg-i-photomode-sg/0e550bd720b947ec8afed506f94bd951~tplv-photomode-image.jpeg?dr=9616&x-expires=1796882400&x-signature=jP%2BBOSHFE3ZqU3kF52CvnxlRHiQ%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1',
+          'https://p16-common-sign.tiktokcdn-us.com/tos-alisg-i-photomode-sg/d43f63519fda4044acf6eaab57b8c64f~tplv-photomode-image.jpeg?dr=9616&x-expires=1796882400&x-signature=6kjjBmVEgjj7Jiz42IPxyjUlh9I%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1',
+          'https://p16-common-sign.tiktokcdn-us.com/tos-alisg-i-photomode-sg/b5188e06d9e34cbbafd4cc3d5bb11667~tplv-photomode-image.jpeg?dr=9616&x-expires=1796882400&x-signature=NULIXsST4Cd8C0Ck%2F8xLF15jrPI%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1',
+          'https://p16-common-sign.tiktokcdn-us.com/tos-alisg-i-photomode-sg/23560f22aff74f0f8e60c3ee0ad53f7e~tplv-photomode-image.jpeg?dr=9616&x-expires=1796882400&x-signature=NziCumy2umDuwLi6v092Jxe9Jok%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1',
+          'https://p16-common-sign.tiktokcdn-us.com/tos-alisg-i-photomode-sg/670d1ae88197409abd47d2d2e9f2bc0f~tplv-photomode-image.jpeg?dr=9616&x-expires=1796882400&x-signature=f3WBaas9pPMEYbJ3lbH3biH2BEQ%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1'
+        ],
+        cover: 'https://p16-common-sign.tiktokcdn-us.com/tos-alisg-i-photomode-sg/fc88344d3d194bb3be775aceb5ee21f7~tplv-photomode-image.jpeg?dr=9616&x-expires=1796882400&x-signature=v0%2BBLA%2BRhb1pYYTpbOASt9d012E%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast8&ftpl=1',
+        title: 'por si se quieren ir mudando de planeta🫰 #parati #fyp #Viral #tiktok #aguascalientes',
+        music: 'original sound - TONY VILLASANA',
+        musicUrl: 'https://v16-ies-music.tiktokcdn-us.com/acbf67b88901c49e86ed2c4883ff7c9c/6b20d804/video/tos/alisg/tos-alisg-v-27dcd7/o8I4VnIUpBAvXQJ1egMCSFEBBVD79sGRDf1rwJ/?a=583965&mime_type=audio_mpeg&vvpl=1&l=20261208060150D0A404BC00C1A1210DA4&btag=e000b8000',
+        views: 35909, likes: 4252, comments: 123, shares: 54, saves: 394, createTime: 1786018276 }
+    ],
+    lastSync: 0
+  };
+
+  const $ = id => document.getElementById(id);
+  const nf = n => n >= 1e6 ? (n/1e6).toFixed(1).replace('.0','')+'M' : n >= 1e3 ? (n/1e3).toFixed(1).replace('.0','')+'k' : String(n ?? 0);
+  const fd = t => { try { return new Date(t*1000).toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}); } catch { return ''; } };
+
+  let store = load(), sort = 'new', q = '', viewer = null, autoTimer = null, tts = null;
+  let dlMode = false, picked = new Set(), busy = false;
+
+  const enc = u => encodeURIComponent(u);
+  const chain = u => [
+    u,
+    'https://images.weserv.nl/?url=' + enc(u.replace(/^https?:\/\//, '')) + '&output=jpg&w=1000&q=88',
+    'https://corsproxy.io/?url=' + enc(u),
+    'https://api.allorigins.win/raw?url=' + enc(u)
+  ];
+
+  function bindImg(img, url, onFail) {
+    if (!url) return;
+    const list = chain(url); let i = 0;
+    img.referrerPolicy = 'no-referrer';
+    const step = () => { if (i >= list.length) { if (onFail) onFail(); return; } img.src = list[i++]; };
+    img.onerror = step; step();
+  }
+
+  function bindVid(v, url) {
+    if (!url) return;
+    const list = [url, 'https://corsproxy.io/?url=' + enc(url), 'https://api.allorigins.win/raw?url=' + enc(url)];
+    let i = 0;
+    const step = () => { if (i >= list.length) return; v.src = list[i++]; };
+    v.onerror = step; step();
+  }
+
+  const extOf = u => (String(u).match(/\.(mp4|jpe?g|png|webp|heic)(\?|$)/i) || [, 'jpg'])[1].toLowerCase().replace('jpeg', 'jpg');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  async function saveMedia(url, name) {
+    const tries = [url, 'https://corsproxy.io/?url=' + enc(url), 'https://api.allorigins.win/raw?url=' + enc(url)];
+    for (const u of tries) {
+      try {
+        const r = await fetch(u, { mode: 'cors' });
+        if (!r.ok) continue;
+        const b = await r.blob();
+        if (!b || b.size < 800) continue;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        return true;
+      } catch {}
+    }
+    window.open(url, '_blank', 'noopener');
+    return false;
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) { const s = JSON.parse(raw); s.stories = s.stories || []; s.posts = s.posts || []; return s; }
+    } catch {}
+    const s = JSON.parse(JSON.stringify(SEED));
+    s.stories.forEach(x => x.archivedAt = Date.now());
+    s.posts.forEach(x => x.archivedAt = Date.now());
+    save(s); return s;
+  }
+  function save(s = store) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }
+
+  function toast(msg, ok) {
+    $('toastTxt').textContent = msg;
+    $('toastTxt').className = ok ? 'ok' : '';
+    $('toast').classList.add('on');
+    clearTimeout(window._th); window._th = setTimeout(() => $('toast').classList.remove('on'), 3400);
+  }
+
+  function paintHeader() {
+    const p = store.profile;
+    $('hname').textContent = p.nickname; $('bio').textContent = p.signature;
+    $('sFollow').textContent = nf(p.following);
+    $('sFoll').textContent = nf(p.followers);
+    $('sLikes').textContent = nf(p.likes);
+    bindImg($('av'), p.avatar, () => { $('av').style.opacity = .3; });
+    $('cStories').textContent = store.stories.length;
+    $('cPosts').textContent = store.posts.length;
+    $('lastSync').textContent = store.lastSync ? 'actualizado ' + new Date(store.lastSync).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}) : 'archivo inicial';
+  }
+
+  function paintStories() {
+    const rail = $('rail'); rail.innerHTML = '';
+    $('stN').textContent = store.stories.length ? '· ' + store.stories.length : '';
+    $('stHint').textContent = store.stories.length ? 'se guardan aunque expiren' : '';
+    if (!store.stories.length) {
+      rail.innerHTML = '<div class="empty" style="flex:1">Sin historias activas. Cuando suba una, aparecerá aquí y quedará guardada.</div>';
+      return;
+    }
+    store.stories.slice().sort((a,b) => b.createTime - a.createTime).forEach((s, i) => {
+      const b = document.createElement('button');
+      b.className = 'stile ' + (s.seen ? 'seen' : 'unseen');
+      b.innerHTML = '<div class="ph"><img alt="Historia"><span class="tag">' + (s.type === 'video' ? 'video' : 'foto') + '</span></div><div class="lbl">' + fd(s.createTime) + '</div>';
+      bindImg(b.querySelector('img'), s.cover, () => b.querySelector('.ph').style.opacity = .3);
+      b.onclick = () => openStory(i);
+      rail.appendChild(b);
+    });
+  }
+
+  function paintGrid() {
+    const g = $('grid'); g.innerHTML = '';
+    g.classList.toggle('dlmode', dlMode);
+    let list = store.posts.slice();
+    if (q.trim()) { const k = q.toLowerCase(); list = list.filter(p => (p.title || '').toLowerCase().includes(k)); }
+    list.sort((a,b) => sort === 'top' ? (b.likes - a.likes) : (b.createTime - a.createTime));
+    $('poN').textContent = '· ' + list.length + (list.length !== store.posts.length ? ' de ' + store.posts.length : '');
+    if (!list.length) { g.innerHTML = '<div class="empty" style="grid-column:1/-1">Nada por aquí.</div>'; return; }
+    list.forEach(p => {
+      const c = document.createElement('div');
+      c.className = 'card' + (picked.has(p.id) ? ' picked' : '');
+      const n = (p.images || []).length;
+      c.innerHTML = '<div class="top">' + (n > 1 ? '<span class="badge"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>' + n + '</span>' : '') + (p.type === 'video' ? '<span class="badge">video</span>' : '') + '</div>' +
+        '<div class="sel"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>' +
+        '<img alt="Publicación">' +
+        '<div class="bot"><p>' + (p.title || 'sin descripción').replace(/[<>]/g,'') + '</p>' +
+        '<div class="m"><span><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.5-7 9-7 9z"/></svg>' + nf(p.likes) + '</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/></svg>' + nf(p.views) + '</span></div></div>';
+      bindImg(c.querySelector('img'), p.cover || (p.images || [])[0], () => c.style.opacity = .45);
+      c.onclick = () => {
+        if (dlMode) { if (picked.has(p.id)) picked.delete(p.id); else picked.add(p.id); c.classList.toggle('picked'); $('dlCount').textContent = picked.size; return; }
+        openPost(store.posts.indexOf(p));
+      };
+      g.appendChild(c);
+    });
+  }
+
+  function render() { paintHeader(); paintStories(); paintGrid(); $('dlCount').textContent = picked.size; }
+
+  function showViewer(html) {
+    $('main').classList.add('hidden');
+    const v = $('viewer'); v.classList.remove('hidden'); v.innerHTML = html;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function closeViewer() {
+    stopTts(); const v = $('viewer'); v.classList.add('hidden'); v.innerHTML = '';
+    $('main').classList.remove('hidden'); viewer = null;
+  }
+  function stopTts() {
+    if (tts) { tts.pause(); tts = null; }
+    const vid = document.querySelector('#viewer video'); if (vid) vid.pause();
+  }
+
+  function openStory(idx) {
+    const list = store.stories.slice().sort((a,b) => b.createTime - a.createTime);
+    if (!list[idx]) return;
+    list[idx].seen = true; save();
+    viewer = { kind: 'story', idx, list }; drawStory();
+  }
+
+  function drawStory() {
+    const idx = viewer.idx, list = viewer.list, s = list[idx];
+    const bars = list.map((_, i) => '<i><b style="width:' + (i < idx ? 100 : 0) + '%"></b></i>').join('');
+    showViewer('<div class="vbar"><span class="t">Historia ' + (idx + 1) + ' de ' + list.length + ' · ' + fd(s.createTime) + '</span>' +
+      '<button class="iconbtn" id="vDl" aria-label="Descargar"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg></button>' +
+      '<button class="iconbtn" id="vClose" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+      '<div class="stage"><div class="prog">' + bars + '</div>' +
+      '<button class="nav l" id="vPrev" aria-label="Anterior"></button><button class="nav r" id="vNext" aria-label="Siguiente"></button>' +
+      '<button class="arw l" id="vPrev2"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<button class="arw r" id="vNext2"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>' +
+      (s.type === 'video' ? '<video id="vMedia" playsinline autoplay muted></video>' : '<img id="vMedia" alt="Historia">') + '</div>' +
+      '<div class="vfoot"><p>' + (s.music ? '♪ ' + s.music : 'Historia') + '</p>' +
+      '<div class="vmeta"><span><b>' + nf(s.views) + '</b> vistas</span><span><b>' + nf(s.likes) + '</b> likes</span><span style="flex:1"></span>' +
+      '<a class="btn ghost" href="https://www.tiktok.com/@' + USER + '/story" target="_blank" rel="noopener">abrir en TikTok</a></div></div>');
+
+    $('vClose').onclick = closeViewer;
+    $('vDl').onclick = () => { const u = s.type === 'video' ? s.play : s.cover; saveMedia(u, 'dlg_carmona5_historia_' + s.id + '.' + extOf(u)); toast('Descargando historia…', true); };
+    const go = d => {
+      const n = idx + d;
+      if (n < 0) { viewer.idx = 0; drawStory(); return; }
+      if (n >= list.length) { closeViewer(); return; }
+      viewer.idx = n; list[n].seen = true; save(); drawStory();
+    };
+    $('vPrev').onclick = () => go(-1); $('vNext').onclick = () => go(1);
+    $('vPrev2').onclick = e => { e.stopPropagation(); go(-1); };
+    $('vNext2').onclick = e => { e.stopPropagation(); go(1); };
+
+    const bar = document.querySelectorAll('.prog b')[idx];
+    const media = $('vMedia');
+    if (s.type === 'video') {
+      bindVid(media, s.play);
+      media.addEventListener('timeupdate', () => { if (media.duration) bar.style.width = Math.min(100, media.currentTime / media.duration * 100) + '%'; });
+      media.onended = () => go(1);
+      media.play().catch(() => {});
+      media.onclick = () => { media.muted = !media.muted; };
+    } else {
+      bindImg(media, s.cover, () => toast('Historia sin cargar. Pulsa Actualizar.'));
+      const t0 = Date.now();
+      const iv = setInterval(() => {
+        const p = Math.min(100, (Date.now() - t0) / 5000 * 100);
+        if (bar) bar.style.width = p + '%';
+        if (p >= 100) { clearInterval(iv); go(1); }
+      }, 60);
+    }
+  }
+
+  function openPost(i) { if (!store.posts[i]) return; viewer = { kind: 'post', idx: i, sub: 0 }; drawPost(); }
+
+  function drawPost() {
+    const p = store.posts[viewer.idx];
+    const imgs = p.type === 'video' ? [] : (p.images || []);
+    const total = imgs.length || 1;
+    const dots = total > 1 ? '<div class="dots">' + imgs.map((_, k) => '<i class="' + (k === viewer.sub ? 'on' : '') + '" data-k="' + k + '"></i>').join('') + '</div>' : '';
+    showViewer('<div class="vbar"><span class="t">Publicación · ' + fd(p.createTime) + ' · ' + (total > 1 ? (viewer.sub + 1) + '/' + total : (p.type === 'video' ? 'video' : 'foto')) + '</span>' +
+      '<button class="iconbtn" id="vClose" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+      '<div class="stage">' + (total > 1 ? '<button class="arw l" id="vPrev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' : '') +
+      (p.type === 'video' ? '<video id="vMedia" controls playsinline></video>' : '<img id="vMedia" alt="Foto">') +
+      (total > 1 ? '<button class="arw r" id="vNext"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>' : '') + '</div>' + dots +
+      '<div class="vfoot"><p>' + (p.title || 'sin descripción').replace(/[<>]/g,'') + '</p>' +
+      '<div class="vmeta"><span><b>' + nf(p.likes) + '</b> likes</span><span><b>' + nf(p.comments) + '</b> comentarios</span><span><b>' + nf(p.views) + '</b> vistas</span><span><b>' + nf(p.shares || 0) + '</b> compartidos</span></div>' +
+      '<div class="vmeta" style="margin-top:9px">' +
+      (p.musicUrl ? '<button class="btn ghost" id="vMusic"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>♪ ' + (p.music || 'audio').slice(0, 26) + '</button>' : '') +
+      '<button class="btn primary" id="vDl">' + (total > 1 ? 'Descargar todo (' + total + ')' : 'Descargar') + '</button>' +
+      '<a class="btn ghost" href="https://www.tiktok.com/@' + USER + '/' + (p.type === 'video' ? 'video' : 'photo') + '/' + p.id + '" target="_blank" rel="noopener">abrir en TikTok</a></div></div>');
+
+    $('vClose').onclick = closeViewer;
+    const step = d => { const n = viewer.sub + d; if (n < 0 || n >= total) return; viewer.sub = n; drawPost(); };
+    if ($('vPrev')) $('vPrev').onclick = () => step(-1);
+    if ($('vNext')) $('vNext').onclick = () => step(1);
+    document.querySelectorAll('.dots i').forEach(d => d.onclick = () => { viewer.sub = +d.dataset.k; drawPost(); });
+
+    const m = $('vMusic');
+    if (m) m.onclick = () => {
+      if (tts && !tts.paused) { tts.pause(); m.style.borderColor = ''; return; }
+      tts = new Audio(p.musicUrl); tts.play().catch(() => toast('No se pudo reproducir el audio.'));
+      m.style.borderColor = '#FE2C55'; tts.onended = () => m.style.borderColor = '';
+    };
+
+    $('vDl').onclick = async () => {
+      const urls = p.type === 'video' ? [p.play] : imgs;
+      toast('Descargando ' + urls.length + ' archivo(s)…', true);
+      for (let k = 0; k < urls.length; k++) { await saveMedia(urls[k], 'dlg_carmona5_' + p.id + '_' + (k + 1) + '.' + extOf(urls[k])); await sleep(500); }
+      toast(urls.length + ' archivo(s) enviados a descargas', true);
+    };
+
+    const media = $('vMedia');
+    if (p.type === 'video') bindVid(media, p.play);
+    else bindImg(media, imgs[viewer.sub], () => toast('No cargó. Pulsa Actualizar para refrescar el enlace.'));
+  }
+
+  $('btnDlMode').onclick = () => {
+    dlMode = !dlMode;
+    $('dlbar').classList.toggle('hidden', !dlMode);
+    $('btnDlMode').classList.toggle('primary', dlMode);
+    paintGrid();
+  };
+  $('btnDlExit').onclick = () => { dlMode = false; picked.clear(); $('dlbar').classList.add('hidden'); $('btnDlMode').classList.remove('primary'); paintGrid(); $('dlCount').textContent = 0; };
+
+  async function runDownloads(items) {
+    if (busy || !items.length) return;
+    busy = true;
+    const total = items.length; let done = 0;
+    $('btnDlSel').disabled = $('btnDlAll').disabled = true;
+    for (const it of items) {
+      await saveMedia(it.url, it.name);
+      done++;
+      $('dlProg').style.width = (done / total * 100) + '%';
+      $('dlCount').textContent = done + '/' + total;
+      await sleep(450);
+    }
+    toast(done + ' archivo(s) enviados a descargas', true);
+    $('btnDlSel').disabled = $('btnDlAll').disabled = false;
+    $('dlProg').style.width = '0%'; busy = false;
+    $('dlCount').textContent = picked.size;
+  }
+
+  const itemsOf = p => (p.type === 'video' ? [{ url: p.play, name: 'dlg_carmona5_' + p.id + '.mp4' }]
+    : (p.images || []).map((u, i) => ({ url: u, name: 'dlg_carmona5_' + p.id + '_' + (i + 1) + '.' + extOf(u) })));
+
+  $('btnDlSel').onclick = () => {
+    const items = store.posts.filter(p => picked.has(p.id)).flatMap(itemsOf);
+    if (!items.length) return toast('No has seleccionado nada');
+    runDownloads(items);
+  };
+  $('btnDlAll').onclick = () => {
+    const items = store.posts.flatMap(itemsOf).concat(store.stories.map((s, i) => {
+      const u = s.type === 'video' ? s.play : s.cover;
+      return { url: u, name: 'dlg_carmona5_historia_' + (i + 1) + '.' + extOf(u) };
+    }));
+    if (!items.length) return toast('El archivo está vacío');
+    toast('Descargando el archivo completo (' + items.length + ')', true);
+    runDownloads(items);
+  };
+
+  const prox = u => [u, 'https://corsproxy.io/?' + enc(u), 'https://api.allorigins.win/raw?url=' + enc(u)];
+  async function getJSON(path) {
+    for (const u of prox(API + path)) {
+      try {
+        const r = await fetch(u, { cache: 'no-store' });
+        if (!r.ok) continue;
+        const j = await r.json();
+        if (j && j.code === 0 && j.data) return j.data;
+      } catch {}
+    }
+    return null;
+  }
+
+  let syncing = false;
+  async function sync(manual) {
+    if (syncing) return; syncing = true;
+    const btn = $('btnSync'); btn.disabled = true;
+    let added = 0, ok = false;
+
+    const info = await getJSON('/user/info?unique_id=' + USER);
+    if (info && info.user) {
+      ok = true;
+      store.profile = {
+        nickname: info.user.nickname || store.profile.nickname, handle: USER,
+        avatar: info.user.avatarLarger || store.profile.avatar,
+        signature: info.user.signature ?? store.profile.signature,
+        followers: info.stats?.followerCount ?? store.profile.followers,
+        following: info.stats?.followingCount ?? store.profile.following,
+        likes: info.stats?.heartCount ?? store.profile.likes
+      };
+    }
+
+    if ($('swStories').classList.contains('on')) {
+      const st = await getJSON('/user/story?unique_id=' + USER);
+      if (st && Array.isArray(st.videos)) {
+        ok = true;
+        st.videos.forEach(v => {
+          if (!v || !v.video_id || store.stories.some(x => x.id === v.video_id)) return;
+          store.stories.push({ id: v.video_id, type: 'video', cover: v.cover || v.origin_cover, play: v.play,
+            duration: v.duration || 10, music: v.music_info?.title || '', views: v.play_count || 0,
+            likes: v.digg_count || 0, comments: v.comment_count || 0,
+            createTime: v.create_time || Math.floor(Date.now()/1000), seen: false, archivedAt: Date.now() });
+          added++;
+        });
+      }
+    }
+
+    const posts = await getJSON('/user/posts?unique_id=' + USER + '&count=35');
+    if (posts && Array.isArray(posts.videos)) {
+      ok = true;
+      posts.videos.forEach(v => {
+        if (!v || !v.video_id || store.posts.some(x => x.id === v.video_id)) return;
+        const imgs = (v.images && v.images.length) ? v.images : (v.cover ? [v.cover] : []);
+        store.posts.push({ id: v.video_id, type: imgs.length && !(v.play || '').includes('video_mp4') ? 'photo' : (v.duration ? 'video' : 'photo'),
+          images: imgs, cover: imgs[0] || v.cover, play: v.play, title: v.title || '',
+          music: v.music_info?.title || '', musicUrl: v.music_info?.play || v.music,
+          views: v.play_count || 0, likes: v.digg_count || 0, comments: v.comment_count || 0,
+          shares: v.share_count || 0, saves: v.collect_count || 0,
+          createTime: v.create_time || Math.floor(Date.now()/1000), archivedAt: Date.now() });
+        added++;
+      });
+    }
+
+    if (ok) store.lastSync = Date.now();
+    save(); render();
+    $('status').innerHTML = ok ? 'Sincronizado. <b>' + store.posts.length + '</b> publicaciones y <b>' + store.stories.length + '</b> historias en el archivo.'
+      : 'Sin respuesta. El archivo local sigue visible; los medios usan respaldo.';
+    if (manual || added) toast(added ? '+' + added + ' nuevos guardados' : (ok ? 'Sin novedades' : 'Sin conexión: archivo local intacto'), ok);
+    btn.disabled = false; syncing = false;
+  }
+
+  $('btnSync').onclick = () => sync(true);
+  $('q').oninput = e => { q = e.target.value; paintGrid(); };
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+    sort = b.dataset.sort;
+    document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+    paintGrid();
+  });
+  $('swAuto').onclick = e => {
+    const on = e.currentTarget.classList.toggle('on');
+    clearInterval(autoTimer);
+    if (on) autoTimer = setInterval(() => { if (document.visibilityState === 'visible') sync(false); }, 600000);
+    toast(on ? 'Auto-actualización activada' : 'Auto-actualización pausada', on);
+  };
+  $('swStories').onclick = e => e.currentTarget.classList.toggle('on');
+  $('btnExport').onclick = () => {
+    const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'archivo-dlg_carmona5-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click(); URL.revokeObjectURL(a.href); toast('Archivo exportado', true);
+  };
+  $('btnImport').onclick = () => $('fileIn').click();
+  $('fileIn').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        const ids = new Set(store.posts.map(p => p.id)), sids = new Set(store.stories.map(s => s.id));
+        (d.posts || []).forEach(p => { if (!ids.has(p.id)) store.posts.push(p); });
+        (d.stories || []).forEach(s => { if (!sids.has(s.id)) store.stories.push(s); });
+        if (d.profile) store.profile = d.profile;
+        save(); render(); toast('Archivo importado y fusionado', true);
+      } catch { toast('Ese archivo no es válido'); }
+    };
+    r.readAsText(f);
+  };
+  $('btnReset').onclick = () => {
+    if (!confirm('¿Borrar todo el archivo local?')) return;
+    localStorage.removeItem(KEY); store = load(); render(); toast('Archivo reiniciado');
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && viewer) closeViewer();
+    if (!viewer) return;
+    if (e.key === 'ArrowRight') { const b = $('vNext'); if (b) b.click(); }
+    if (e.key === 'ArrowLeft') { const b = $('vPrev'); if (b) b.click(); }
+  });
+
+  render();
+  sync(false);
+  autoTimer = setInterval(() => { if (document.visibilityState === 'visible') sync(false); }, 600000);
+})();
